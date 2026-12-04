@@ -6,10 +6,10 @@ const SETUPS = [
   { id: 0, name: "Local", sub: "Your Computer" },
   { id: 1, name: "Machines", sub: "VMs & servers" },
   { id: 2, name: "Remote", sub: "Other workstations and Mobile" },
-  { id: 3, name: "Enterprise", sub: "Team collab & shared VMs", soon: true },
+  { id: 3, name: "Teams", sub: "Shared notes, agents & VMs", soon: true },
 ];
 
-const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
+const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Teams (Coming soon)
 const sectionRef = ref(null);
 const stageRef = ref(null);
 let stageHeightTimer = null;
@@ -275,11 +275,11 @@ onBeforeUnmount(() => {
           @after-enter="onPanelAfterEnter"
           @enter-cancelled="onPanelAfterEnter"
         >
-          <!-- Enterprise Collaboration (Coming Soon) -->
-          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Enterprise Collaboration">
+          <!-- Teams Collaboration (Coming Soon) -->
+          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Teams Collaboration">
             <div class="infra-ent-head">
               <div>
-                <span class="infra-ent-kicker mono">ENTERPRISE</span>
+                <span class="infra-ent-kicker mono">TEAMS</span>
                 <h3>Built for teams shipping together.</h3>
                 <p>
                   Bring your whole team into one shared workspace &mdash; co-write notes, hand off running agents, and
