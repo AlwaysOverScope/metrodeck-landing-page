@@ -1,41 +1,35 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 
-const syncPhase = ref("ready"); // ready | offline_queued | ambiguous_retry | verified_once
+const syncPhase = ref("station"); // station | choppy | tunnel
 
 const BAR_COUNT = 54;
 let tickCounter = 0;
 let intervalId = 0;
 
 function sampleForPhase(phase, step) {
-  if (phase === "offline_queued") {
+  if (phase === "tunnel") {
     // Dead-zone tunnel: mostly flat 1s with rare faint blip
     const level = step % 11 === 0 ? 2 : 1;
     return { level, tone: "tunnel" };
   }
-  if (phase === "ambiguous_retry") {
-    // Choppy subway signal: erratic drops to 0-1 mixed with brief spikes
+  if (phase === "choppy") {
+    // Choppy subway signal: erratic drops to 1 mixed with brief spikes
     const pattern = [1, 5, 1, 1, 3, 1, 6, 1, 1, 2, 1, 4, 1, 1];
     return { level: pattern[step % pattern.length], tone: "choppy" };
   }
-  if (phase === "verified_once") {
-    // Station arrival: strong steady high bars
-    const pattern = [6, 7, 8, 7, 7, 8, 6, 8];
-    return { level: pattern[step % pattern.length], tone: "station" };
-  }
-  // Normal Express: organic rolling subway waves
-  const wave = [2, 4, 6, 5, 3, 2, 3, 5, 7, 6, 4, 2];
-  return { level: wave[step % wave.length], tone: "express" };
+  // Station: strong steady live signal
+  const pattern = [6, 7, 8, 7, 7, 8, 6, 8];
+  return { level: pattern[step % pattern.length], tone: "station" };
 }
 
 // Deterministic SSR-safe initial time-series buffer
 const trackBars = ref(
-  Array.from({ length: BAR_COUNT }, (_, idx) => sampleForPhase("ready", idx))
+  Array.from({ length: BAR_COUNT }, (_, idx) => sampleForPhase("station", idx))
 );
 
 function setPhase(nextPhase) {
   syncPhase.value = nextPhase;
-  // Push a fresh sample immediately so the user sees the new wave enter from the left right away
   tickCounter += 1;
   const next = sampleForPhase(syncPhase.value, tickCounter);
   trackBars.value = [next, ...trackBars.value.slice(0, BAR_COUNT - 1)];
@@ -56,14 +50,13 @@ onUnmounted(() => {
 });
 
 const signalLabel = computed(() => {
-  if (syncPhase.value === "offline_queued") return "TUNNEL";
-  if (syncPhase.value === "ambiguous_retry") return "CHOPPY";
-  if (syncPhase.value === "verified_once") return "STATION";
-  return "LIVE SIGNAL";
+  if (syncPhase.value === "tunnel") return "TUNNEL";
+  if (syncPhase.value === "choppy") return "CHOPPY";
+  return "STATION";
 });
 
 const phoneStatus = computed(() => {
-  if (syncPhase.value === "offline_queued") {
+  if (syncPhase.value === "tunnel") {
     return {
       pillCls: "pill--warn",
       pill: "Offline",
@@ -72,7 +65,7 @@ const phoneStatus = computed(() => {
       dotCls: "is-warn",
     };
   }
-  if (syncPhase.value === "ambiguous_retry") {
+  if (syncPhase.value === "choppy") {
     return {
       pillCls: "pill--voice",
       pill: "Retrying",
@@ -81,21 +74,12 @@ const phoneStatus = computed(() => {
       dotCls: "is-voice",
     };
   }
-  if (syncPhase.value === "verified_once") {
-    return {
-      pillCls: "pill--ok",
-      pill: "Synced ✓",
-      title: "Caught up",
-      sub: "Outbox flushed cleanly",
-      dotCls: "is-ok",
-    };
-  }
   return {
-    pillCls: "pill--sky",
+    pillCls: "pill--ok",
     pill: "Connected",
     title: "Live sync",
     sub: "Agents & approvals ready",
-    dotCls: "is-accent",
+    dotCls: "is-ok",
   };
 });
 </script>
@@ -108,9 +92,9 @@ const phoneStatus = computed(() => {
         <div
           class="ascii-train-stage"
           :class="{
-            'is-tunnel': syncPhase === 'offline_queued',
-            'is-choppy': syncPhase === 'ambiguous_retry',
-            'is-synced': syncPhase === 'verified_once',
+            'is-tunnel': syncPhase === 'tunnel',
+            'is-choppy': syncPhase === 'choppy',
+            'is-synced': syncPhase === 'station',
           }"
           role="region"
           aria-label="Interactive ASCII NYC subway train with live signal-bar time-series track"
@@ -188,37 +172,26 @@ const phoneStatus = computed(() => {
             ></span>
           </div>
 
-          <!-- Interactive Train Signal Controls -->
-          <div class="train-controls train-controls--4" role="tablist" aria-label="Simulate subway signal">
+          <!-- Interactive Train Signal Controls (3 distinct subway states) -->
+          <div class="train-controls train-controls--3" role="tablist" aria-label="Simulate subway signal">
             <button
               type="button"
               role="tab"
-              :aria-selected="syncPhase === 'ready'"
-              class="train-ctrl-btn train-ctrl-btn--express"
-              :class="{ 'is-selected': syncPhase === 'ready' }"
-              @click="setPhase('ready')"
+              :aria-selected="syncPhase === 'station'"
+              class="train-ctrl-btn train-ctrl-btn--station"
+              :class="{ 'is-selected': syncPhase === 'station' }"
+              @click="setPhase('station')"
             >
               <span class="train-ctrl-dot" aria-hidden="true"></span>
-              Express
+              Station
             </button>
             <button
               type="button"
               role="tab"
-              :aria-selected="syncPhase === 'offline_queued'"
-              class="train-ctrl-btn train-ctrl-btn--tunnel"
-              :class="{ 'is-selected': syncPhase === 'offline_queued' }"
-              @click="setPhase('offline_queued')"
-            >
-              <span class="train-ctrl-dot" aria-hidden="true"></span>
-              Tunnel
-            </button>
-            <button
-              type="button"
-              role="tab"
-              :aria-selected="syncPhase === 'ambiguous_retry'"
+              :aria-selected="syncPhase === 'choppy'"
               class="train-ctrl-btn train-ctrl-btn--choppy"
-              :class="{ 'is-selected': syncPhase === 'ambiguous_retry' }"
-              @click="setPhase('ambiguous_retry')"
+              :class="{ 'is-selected': syncPhase === 'choppy' }"
+              @click="setPhase('choppy')"
             >
               <span class="train-ctrl-dot" aria-hidden="true"></span>
               Choppy
@@ -226,13 +199,13 @@ const phoneStatus = computed(() => {
             <button
               type="button"
               role="tab"
-              :aria-selected="syncPhase === 'verified_once'"
-              class="train-ctrl-btn train-ctrl-btn--station"
-              :class="{ 'is-selected': syncPhase === 'verified_once' }"
-              @click="setPhase('verified_once')"
+              :aria-selected="syncPhase === 'tunnel'"
+              class="train-ctrl-btn train-ctrl-btn--tunnel"
+              :class="{ 'is-selected': syncPhase === 'tunnel' }"
+              @click="setPhase('tunnel')"
             >
               <span class="train-ctrl-dot" aria-hidden="true"></span>
-              Station
+              Tunnel
             </button>
           </div>
         </div>
