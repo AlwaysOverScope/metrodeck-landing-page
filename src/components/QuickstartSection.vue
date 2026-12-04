@@ -6,7 +6,7 @@ const SETUPS = [
   { id: 0, name: "Local", sub: "Your Computer" },
   { id: 1, name: "Machines", sub: "VMs & servers" },
   { id: 2, name: "Remote", sub: "Other workstations and Mobile" },
-  { id: 3, name: "Enterprise", sub: "Teams & SSO", soon: true },
+  { id: 3, name: "Enterprise", sub: "Team collab & shared VMs", soon: true },
 ];
 
 const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
@@ -275,15 +275,15 @@ onBeforeUnmount(() => {
           @after-enter="onPanelAfterEnter"
           @enter-cancelled="onPanelAfterEnter"
         >
-          <!-- Enterprise Solution (Coming Soon) -->
-          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Enterprise Solution">
+          <!-- Enterprise Collaboration (Coming Soon) -->
+          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Enterprise Collaboration">
             <div class="infra-ent-head">
               <div>
                 <span class="infra-ent-kicker mono">ENTERPRISE</span>
-                <h3>Enterprise Solution</h3>
+                <h3>Built for teams shipping together.</h3>
                 <p>
-                  Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
-                  compliance-bound networks &mdash; fully self-hosted on your infrastructure.
+                  Bring your whole team into one shared workspace &mdash; co-write notes, hand off running agents, and
+                  share VM access cleanly without passing around passwords or raw SSH keys.
                 </p>
               </div>
               <span class="pill pill--warn mono">Coming soon</span>
@@ -291,20 +291,20 @@ onBeforeUnmount(() => {
 
             <div class="infra-ent-grid">
               <div class="infra-ent-item">
-                <strong>SSO &amp; SAML / OIDC</strong>
-                <span>Okta, Microsoft Entra ID, Authentik, and hardware-key sign-in.</span>
+                <strong>Collaborate on Notes Together</strong>
+                <span>Work in shared Spec Notepads in real time, then highlight any task to send it straight to a team agent.</span>
               </div>
               <div class="infra-ent-item">
-                <strong>Org RBAC &amp; Policy Packs</strong>
-                <span>Centralized sandbox rules, secret scopes, and multi-reviewer approvals.</span>
+                <strong>Share VM Access Cleanly</strong>
+                <span>Give teammates access to the right cloud VMs and dev boxes in one click &mdash; no shared logins or messy key rotation.</span>
               </div>
               <div class="infra-ent-item">
-                <strong>Tamper-Evident Audit Log</strong>
-                <span>Signed trail of every agent tool call, diff, and host sign-off.</span>
+                <strong>Hand Off Live Agent Sessions</strong>
+                <span>Jump into a teammate&rsquo;s running session to review progress, steer an agent, or pick up right where they left off.</span>
               </div>
               <div class="infra-ent-item">
-                <strong>HA Control Cluster</strong>
-                <span>Multi-node failover and pooled GPU / VM runners across VPCs.</span>
+                <strong>Effortless Team Onboarding</strong>
+                <span>Sign in with your company SSO and keep projects, approvals, and secrets cleanly organized for every squad.</span>
               </div>
             </div>
           </div>
