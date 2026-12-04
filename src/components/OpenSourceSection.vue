@@ -41,10 +41,11 @@ const REPOS = [
             <span class="ss-kicker mono">MIT OR APACHE-2.0</span>
           </div>
 
-          <h3 class="ss-headline">No black boxes. No cloud lock-in.</h3>
+          <h3 class="ss-headline">Built to be extensible. No black boxes.</h3>
           <p class="ss-copy">
-            MetroDeck is dual-licensed open source built in Rust and Vue. Bring your own agent
-            subscriptions, self-host every binary, and audit the exact policy and sync code
+            MetroDeck is dual-licensed open source built in Rust and Vue &mdash; designed to be
+            extended with your own host tools, custom extensions, and workflows. Bring your own
+            agent subscriptions, self-host every binary, and audit the exact policy and sync code
             running on your hardware.
           </p>
 
