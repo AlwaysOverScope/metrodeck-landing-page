@@ -157,14 +157,6 @@ onBeforeUnmount(() => {
       <div class="tmux-grid">
         <!-- Left Column: Why tmux matters -->
         <div class="tmux-copy-col">
-          <div class="tmux-badge-row mono">
-            <span class="tmux-eyebrow-pill">
-              <i></i>
-              POWERED BY TMUX
-            </span>
-            <span class="tmux-eyebrow-sub">Zero GUI lock-in</span>
-          </div>
-
           <p class="tmux-lead">
             MetroDeck doesn&rsquo;t trap your agents inside a proprietary wrapper. Every agent runs in a real, detached
             <code class="tmux-code mono">tmux</code> session &mdash; toggle between clean chat and the raw terminal
