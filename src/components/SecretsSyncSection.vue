@@ -110,10 +110,10 @@ const VPN_BACKENDS = [
 
             <h3 class="ss-headline">Keep secrets in your own vault.</h3>
             <p class="ss-copy">
-              Connect Bitwarden, Vaultwarden, 1Password, OpenBao, or an E2EE local vault once on
-              your control plane. Every other machine runs on per-infra rotating short-lived leases
-              with automatic reuse-detection revocation and RAM-backed secret brokering &mdash; only
-              granted to what you approve.
+              Connect Bitwarden, Vaultwarden, 1Password, OpenBao, or a local vault with E2EE sync
+              once on your control plane. Every other machine runs on per-infra rotating
+              short-lived leases with automatic reuse-detection revocation and RAM-backed secret
+              brokering &mdash; only granted to what you approve.
             </p>
           </article>
 
