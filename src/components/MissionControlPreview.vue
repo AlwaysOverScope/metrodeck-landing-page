@@ -32,9 +32,9 @@ function toggleWorklog(key) {
 const SESSIONS = ref([
   {
     id: "agy",
-    label: "invoice-orch",
+    label: "invoice-sync",
     name: "Antigravity",
-    role: "orchestrator",
+    role: "worker",
     env: "homelab",
     runtime: "agy",
     model: "gemini-2.5-pro",
@@ -635,8 +635,6 @@ function onVmKeydown(e) {
                         aria-hidden="true"
                       ></span>
                       <span class="md-sess-name">{{ s.label }}</span>
-                      <span v-if="s.role === 'orchestrator'" class="md-orch-badge mono">ORCH</span>
-                      <span class="md-env-badge mono">{{ s.env }}</span>
                       <span
                         class="md-sess-state mono"
                         :class="
