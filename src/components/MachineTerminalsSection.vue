@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, nextTick } from "vue";
+import { createMachineShell } from "../lib/mockMachineShell.js";
 
 const MACHINES = [
   {
@@ -7,10 +8,7 @@ const MACHINES = [
     name: "homelab",
     tag: "Proxmox",
     accent: "#E57000",
-    user: "sorrer",
-    host: "homelab",
-    cwd: "~",
-    quickCmds: ["uptime", "qm list", "docker ps", "df -h"],
+    quickCmds: ["qm list", "neofetch", "tree", "ls -la", "help"],
     initialLines: [
       { kind: "cmd", prompt: "sorrer@homelab:~$", text: "qm list" },
       { kind: "out", text: "VMID  NAME         STATUS    MEM" },
@@ -26,18 +24,14 @@ const MACHINES = [
     name: "render-farm",
     tag: "Cloud VM",
     accent: "#58B4FF",
-    user: "deploy",
-    host: "render-farm",
-    cwd: "/srv/app",
-    quickCmds: ["uptime", "docker ps", "df -h", "uname -a"],
+    quickCmds: ["docker ps", "nvidia-smi", "neofetch", "tree", "help"],
     initialLines: [
-      { kind: "cmd", prompt: "deploy@render-farm:/srv/app$", text: "docker ps --format 'table {{.Names}}\\t{{.Status}}'" },
+      { kind: "cmd", prompt: "deploy@render-farm:/srv/app$", text: "docker ps" },
       { kind: "out", text: "NAMES              STATUS" },
       { kind: "ok", text: "billing-api        Up 14 days (healthy)" },
       { kind: "ok", text: "worker-queue       Up 14 days (healthy)" },
-      { kind: "ok", text: "caddy-edge         Up 32 days (healthy)" },
-      { kind: "cmd", prompt: "deploy@render-farm:/srv/app$", text: "free -h | awk '/Mem:/ {print $3 \" / \" $2}'" },
-      { kind: "out", text: "6.4Gi / 32Gi used · NetBird VPN active" },
+      { kind: "cmd", prompt: "deploy@render-farm:/srv/app$", text: "nvidia-smi" },
+      { kind: "sky", text: "NVIDIA L4 24GB  |  Temp: 41C  |  VRAM: 4.2GiB / 24GiB" },
     ],
   },
   {
@@ -45,23 +39,24 @@ const MACHINES = [
     name: "workstation",
     tag: "Local",
     accent: "#34D399",
-    user: "sorrer",
-    host: "workstation",
-    cwd: "~/contract-a",
-    quickCmds: ["git status", "uptime", "df -h", "uname -a"],
+    quickCmds: ["git status", "cargo test", "neofetch", "tree", "help"],
     initialLines: [
       { kind: "cmd", prompt: "sorrer@workstation:~/contract-a$", text: "git status -sb" },
       { kind: "ok", text: "## feat/invoice-sync...origin/feat/invoice-sync" },
       { kind: "out", text: " M crates/billing/src/invoice.rs" },
-      { kind: "out", text: " M ui/src/views/BillingView.vue" },
+      { kind: "sky", text: " ?? drafts/invoice-1042.json" },
       { kind: "cmd", prompt: "sorrer@workstation:~/contract-a$", text: "cargo test -p billing --quiet" },
       { kind: "ok", text: "test result: ok. 42 passed; 0 failed; finished in 0.41s" },
     ],
   },
 ];
 
+const shells = Object.fromEntries(MACHINES.map((m) => [m.id, createMachineShell(m.id)]));
+
 const activeMachineId = ref("homelab");
 const cmdInput = ref("");
+const historyIdx = ref(-1);
+const promptTick = ref(0);
 const termBodyRef = ref(null);
 const termInputRef = ref(null);
 
@@ -73,15 +68,20 @@ const activeMachine = computed(
   () => MACHINES.find((m) => m.id === activeMachineId.value) || MACHINES[0]
 );
 
+const activeShell = computed(() => shells[activeMachine.value.id]);
+
 const activeLines = computed(() => historyByMachine.value[activeMachine.value.id] || []);
 
-const promptPrefix = computed(
-  () => `${activeMachine.value.user}@${activeMachine.value.host}:${activeMachine.value.cwd}$`
-);
+const promptPrefix = computed(() => {
+  void promptTick.value;
+  return activeShell.value.getPrompt();
+});
 
 function selectMachine(id) {
   activeMachineId.value = id;
   cmdInput.value = "";
+  historyIdx.value = -1;
+  scrollTermBottom();
 }
 
 async function scrollTermBottom() {
@@ -90,105 +90,76 @@ async function scrollTermBottom() {
   if (el) el.scrollTop = el.scrollHeight;
 }
 
-function evalCommand(machine, raw) {
-  const cmd = raw.trim();
-  const low = cmd.toLowerCase();
-
-  if (low === "clear") return "CLEAR";
-  if (low === "help") {
-    return [
-      { kind: "out", text: "Available demo commands: uptime, df -h, docker ps, qm list, git status, uname -a, whoami, clear" },
-    ];
-  }
-  if (low === "whoami") {
-    return [{ kind: "out", text: machine.user }];
-  }
-  if (low === "hostname") {
-    return [{ kind: "out", text: machine.host }];
-  }
-  if (low.startsWith("uptime")) {
-    const map = {
-      homelab: "up 47 days, 6 hours, 19 minutes · load average: 0.42, 0.38, 0.31",
-      "render-farm": "up 32 days, 11 hours, 04 minutes · load average: 0.85, 0.72, 0.68",
-      workstation: "up 3 days, 14 hours, 22 minutes · load average: 0.51, 0.44, 0.39",
-    };
-    return [{ kind: "ok", text: map[machine.id] }];
-  }
-  if (low.startsWith("df")) {
-    const map = {
-      homelab: "nvme-pool   3.6T  1.1T  2.5T  31%  /storage3",
-      "render-farm": "/dev/vda1   160G   42G  118G  27%  /",
-      workstation: "/dev/nvme0  1.8T  612G  1.2T  34%  /",
-    };
-    return [
-      { kind: "out", text: "Filesystem  Size  Used Avail Use%  Mounted on" },
-      { kind: "ok", text: map[machine.id] },
-    ];
-  }
-  if (low.startsWith("uname")) {
-    const map = {
-      homelab: "Linux homelab 6.8.12-pve #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
-      "render-farm": "Linux render-farm 6.8.0-49-generic #49-Ubuntu SMP x86_64 GNU/Linux",
-      workstation: "Linux workstation 6.11.4 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
-    };
-    return [{ kind: "out", text: map[machine.id] }];
-  }
-  if (low.startsWith("qm")) {
-    if (machine.id !== "homelab") {
-      return [{ kind: "out", text: `bash: qm: command not found on ${machine.host} (try homelab)` }];
-    }
-    return [
-      { kind: "out", text: "VMID  NAME         STATUS    MEM" },
-      { kind: "ok", text: " 101  agent-sb-41  running   8G" },
-      { kind: "ok", text: " 102  agent-sb-42  running   8G" },
-    ];
-  }
-  if (low.startsWith("docker")) {
-    return [
-      { kind: "out", text: "NAMES              STATUS" },
-      { kind: "ok", text: machine.id === "homelab" ? "netbird-peer       Up 47 days (healthy)" : "billing-api        Up 14 days (healthy)" },
-      { kind: "ok", text: machine.id === "homelab" ? "metrodeck-daemon   Up 12 days (healthy)" : "worker-queue       Up 14 days (healthy)" },
-    ];
-  }
-  if (low.startsWith("git")) {
-    return [
-      { kind: "ok", text: "## feat/invoice-sync...origin/feat/invoice-sync" },
-      { kind: "out", text: " M crates/billing/src/invoice.rs" },
-    ];
-  }
-  if (low === "ls" || low.startsWith("ls ")) {
-    const map = {
-      homelab: "backups/  compose.yml  scripts/  vm-templates/",
-      "render-farm": "Caddyfile  docker-compose.yml  logs/  releases/",
-      workstation: "Cargo.toml  crates/  drafts/  ui/",
-    };
-    return [{ kind: "out", text: map[machine.id] }];
-  }
-
-  return [
-    { kind: "out", text: `Demo shell on ${machine.host} — try: uptime, df -h, docker ps, ls, or help` },
-  ];
-}
-
 function runCommand(override) {
   const text = (typeof override === "string" ? override : cmdInput.value).trim();
   if (!text) return;
-  const machine = activeMachine.value;
-  const list = historyByMachine.value[machine.id];
-  const res = evalCommand(machine, text);
 
-  if (res === "CLEAR") {
+  const machine = activeMachine.value;
+  const shell = activeShell.value;
+  const promptBefore = shell.getPrompt();
+  const list = historyByMachine.value[machine.id];
+  const res = shell.exec(text);
+  promptTick.value++;
+
+  if (res.clear) {
     historyByMachine.value[machine.id] = [];
   } else {
-    list.push({ kind: "cmd", prompt: promptPrefix.value, text });
-    list.push(...res);
+    list.push({ kind: "cmd", prompt: promptBefore, text });
+    if (res.lines?.length) list.push(...res.lines);
   }
+
   cmdInput.value = "";
+  historyIdx.value = -1;
   scrollTermBottom();
+}
+
+function onTermKeydown(e) {
+  const shell = activeShell.value;
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    const h = shell.getHistory();
+    if (!h.length) return;
+    if (historyIdx.value === -1) historyIdx.value = h.length - 1;
+    else historyIdx.value = Math.max(0, historyIdx.value - 1);
+    cmdInput.value = h[historyIdx.value] || "";
+    return;
+  }
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    const h = shell.getHistory();
+    if (historyIdx.value === -1) return;
+    if (historyIdx.value >= h.length - 1) {
+      historyIdx.value = -1;
+      cmdInput.value = "";
+    } else {
+      historyIdx.value++;
+      cmdInput.value = h[historyIdx.value] || "";
+    }
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const res = shell.autocomplete(cmdInput.value);
+    cmdInput.value = res.value;
+    if (res.suggestions.length > 1) {
+      historyByMachine.value[activeMachine.value.id].push({
+        kind: "sky",
+        text: res.suggestions.join("   "),
+      });
+      scrollTermBottom();
+    }
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+    e.preventDefault();
+    historyByMachine.value[activeMachine.value.id] = [];
+  }
 }
 
 function focusTerm() {
   if (typeof window !== "undefined" && window.innerWidth <= 780) return;
+  const sel = typeof window !== "undefined" ? window.getSelection()?.toString() : "";
+  if (sel) return;
   termInputRef.value?.focus();
 }
 </script>
@@ -249,8 +220,9 @@ function focusTerm() {
                   class="mterm-input mono"
                   autocomplete="off"
                   spellcheck="false"
-                  :placeholder="`Run a command on ${activeMachine.name}...`"
+                  :placeholder="`Try 'help', 'neofetch', 'tree', or 'cd /etc'...`"
                   :aria-label="`Terminal input for ${activeMachine.name}`"
+                  @keydown="onTermKeydown"
                 />
               </form>
             </div>

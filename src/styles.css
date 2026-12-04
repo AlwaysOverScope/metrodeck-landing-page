@@ -7147,6 +7147,18 @@ code {
   color: #6ee7b7;
 }
 
+.mterm-line--sky {
+  color: #7dd3fc;
+}
+
+.mterm-line--warn {
+  color: #fbbf24;
+}
+
+.mterm-line--deny {
+  color: #fca5a5;
+}
+
 .mterm-prompt {
   font-weight: 600;
   flex-shrink: 0;
