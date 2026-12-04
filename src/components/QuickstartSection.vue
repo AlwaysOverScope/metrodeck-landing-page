@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
             <div class="infra-conn-pills mono">
               <span class="infra-conn-pill"><i style="background:#8B7DFF"></i>Projects</span>
               <span class="infra-conn-pill"><i style="background:#58B4FF"></i>Machines</span>
-              <span class="infra-conn-pill"><i style="background:#34D399"></i>E2EE state</span>
+              <span class="infra-conn-pill"><i style="background:#34D399"></i>Secrets</span>
             </div>
 
             <span class="infra-datasync-port" aria-hidden="true"></span>
