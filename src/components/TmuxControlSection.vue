@@ -3,60 +3,50 @@ import { ref, computed } from "vue";
 
 const SESSIONS = [
   {
-    id: "sb-41-claude",
-    win: "0:claude*",
-    agent: "Claude Code",
-    project: "Contract A",
+    id: "claude",
+    win: "0:claude",
+    agent: "claude",
+    path: "~/contract-a",
     branch: "feat/invoice-sync",
     host: "homelab",
     status: "running",
     lines: [
-      { kind: "dim", text: "╭─ claude-code · /workspace/contract-a (feat/invoice-sync)" },
-      { kind: "out", text: "│ Running cargo test -p billing -- invoice::idempotency" },
-      { kind: "ok", text: "│ test invoice::tests::uuidv7_blocks_duplicate_send ... ok" },
-      { kind: "ok", text: "│ test result: ok. 4 passed; 0 failed; finished in 0.42s" },
-      { kind: "prompt", text: "❯ " },
+      { kind: "ok", text: "✓ Added UUIDv7 idempotency check in invoice.rs" },
+      { kind: "ok", text: "✓ 4 billing tests passed (0.42s)" },
+      { kind: "dim", text: "Waiting for next prompt — also live in MetroDeck UI" },
     ],
-    shellLine: "git diff --stat crates/billing/src/invoice.rs",
-    shellOut: " crates/billing/src/invoice.rs | 28 +++++++++++++++++++++++++---",
   },
   {
-    id: "sb-42-codex",
-    win: "1:codex*",
-    agent: "Codex CLI",
-    project: "Homelab Ops",
+    id: "codex",
+    win: "1:codex",
+    agent: "codex",
+    path: "~/homelab-ops",
     branch: "main",
     host: "pve-01",
     status: "idle",
     lines: [
-      { kind: "dim", text: "╭─ codex · /workspace/homelab-ops (main)" },
-      { kind: "out", text: "│ Verified Firecracker template vm-104 & NetBird peer ACLs." },
-      { kind: "ok", text: "│ Ready for next instruction (waiting on stdin)." },
-      { kind: "prompt", text: "❯ " },
+      { kind: "ok", text: "✓ Verified Firecracker template vm-104" },
+      { kind: "ok", text: "✓ NetBird peer ACL rules up to date" },
+      { kind: "dim", text: "Idle — ready for direct CLI input" },
     ],
-    shellLine: "qm status 104",
-    shellOut: "status: running (lock-ai sandbox · 0 outbound routes)",
   },
   {
-    id: "sb-43-agy",
-    win: "2:agy*",
-    agent: "Antigravity",
-    project: "Side SaaS",
+    id: "antigravity",
+    win: "2:agy",
+    agent: "antigravity",
+    path: "~/side-saas",
     branch: "feat/mobile-offline",
     host: "render-vm",
     status: "running",
     lines: [
-      { kind: "dim", text: "╭─ antigravity · /workspace/side-saas (feat/mobile-offline)" },
-      { kind: "out", text: "│ Replaying 3 queued SQLite WAL mutations after LTE reconnect" },
-      { kind: "ok", text: "│ Outbox flushed cleanly · 0 duplicate commits." },
-      { kind: "prompt", text: "❯ " },
+      { kind: "ok", text: "✓ Replayed 3 queued SQLite WAL mutations" },
+      { kind: "ok", text: "✓ Outbox flushed with 0 duplicate commits" },
+      { kind: "dim", text: "Synced with desktop & mobile app" },
     ],
-    shellLine: "sqlite3 outbox.db 'select count(*) from pending_ops;'",
-    shellOut: "0",
   },
 ];
 
-const activeSessionId = ref("sb-41-claude");
+const activeSessionId = ref("claude");
 const isAttached = ref(true);
 const copiedCmd = ref(false);
 
@@ -155,21 +145,17 @@ function copyAttachCmd() {
           </div>
         </div>
 
-        <!-- Right Column: Interactive tmux Terminal Window -->
+        <!-- Right Column: Clean, Spacious tmux Terminal Preview -->
         <div class="tmux-term" role="region" aria-label="Interactive tmux session preview">
           <div class="tmux-term-head">
             <div class="tmux-term-title mono">
               <span class="tmux-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>{{ activeSession.host }} &mdash; {{ isAttached ? activeSession.id : "tmux ls" }}</span>
+              <span>{{ activeSession.host }} &mdash; tmux</span>
             </div>
 
             <div class="tmux-term-actions mono">
-              <button
-                type="button"
-                class="tmux-cmd-btn"
-                @click="toggleAttach"
-              >
-                {{ isAttached ? "Detach (⌃B D)" : "Attach" }}
+              <button type="button" class="tmux-cmd-btn" @click="toggleAttach">
+                {{ isAttached ? "Detach" : "Attach" }}
               </button>
               <button
                 type="button"
@@ -177,90 +163,83 @@ function copyAttachCmd() {
                 :title="`Copy ${attachCmd}`"
                 @click="copyAttachCmd"
               >
-                {{ copiedCmd ? "Copied" : "Copy cmd" }}
+                {{ copiedCmd ? "Copied" : "Copy" }}
               </button>
             </div>
           </div>
 
-          <!-- Session Picker Pills -->
-          <div class="tmux-session-strip mono" role="tablist" aria-label="Switch tmux session">
-            <button
-              v-for="s in SESSIONS"
-              :key="s.id"
-              type="button"
-              role="tab"
-              class="tmux-session-pill"
-              :class="{ 'is-active': activeSessionId === s.id }"
-              :aria-selected="activeSessionId === s.id"
-              @click="selectSession(s.id)"
-            >
-              <i :class="s.status === 'running' ? 'is-live' : ''"></i>
-              <span>{{ s.id }}</span>
-            </button>
-          </div>
+          <!-- Attached View: Clean single-pane output -->
+          <div v-if="isAttached" class="tmux-screen mono">
+            <div class="tmux-cmd-line">
+              <span class="tmux-ps1">$</span> {{ attachCmd }}
+            </div>
 
-          <!-- Attached View: Split Pane (Agent Pane + Raw Shell Pane) -->
-          <div v-if="isAttached" class="tmux-panes mono">
-            <div class="tmux-pane tmux-pane--agent">
-              <div class="tmux-pane-label">
-                <span>pane 0 · {{ activeSession.agent }}</span>
-                <span class="tmux-sync-tag">mirrored in MetroDeck UI</span>
-              </div>
+            <div class="tmux-session-meta">
+              <strong>{{ activeSession.agent }}</strong>
+              <span>{{ activeSession.path }}</span>
+              <span class="tmux-branch">{{ activeSession.branch }}</span>
+            </div>
+
+            <div class="tmux-output-lines">
               <div
                 v-for="(line, idx) in activeSession.lines"
                 :key="idx"
                 class="tmux-line"
                 :class="`tmux-line--${line.kind}`"
               >
-                <span>{{ line.text }}</span>
-                <span v-if="line.kind === 'prompt'" class="tmux-cursor" aria-hidden="true"></span>
+                {{ line.text }}
               </div>
             </div>
 
-            <div class="tmux-pane-divider" aria-hidden="true"></div>
-
-            <div class="tmux-pane tmux-pane--shell">
-              <div class="tmux-pane-label">
-                <span>pane 1 · direct shell</span>
-                <span>{{ activeSession.branch }}</span>
-              </div>
-              <div class="tmux-line tmux-line--cmd">
-                <span class="tmux-ps1">$</span> {{ activeSession.shellLine }}
-              </div>
-              <div class="tmux-line tmux-line--out">{{ activeSession.shellOut }}</div>
+            <div class="tmux-prompt-line">
+              <span class="tmux-ps1">❯</span>
+              <span class="tmux-cursor" aria-hidden="true"></span>
             </div>
           </div>
 
-          <!-- Detached View: tmux ls output -->
-          <div v-else class="tmux-panes tmux-panes--ls mono">
-            <div class="tmux-line tmux-line--cmd"><span class="tmux-ps1">$</span> tmux ls</div>
-            <button
-              v-for="s in SESSIONS"
-              :key="s.id"
-              type="button"
-              class="tmux-ls-row"
-              :class="{ 'is-selected': activeSessionId === s.id }"
-              @click="selectSession(s.id)"
-            >
-              <span class="tmux-ls-name">{{ s.id }}:</span>
-              <span class="tmux-ls-meta">2 panes (running · {{ s.project }})</span>
-              <span class="tmux-ls-cta">attach →</span>
-            </button>
-            <div class="tmux-line tmux-line--cmd tmux-ls-cmd">
+          <!-- Detached View: Clean tmux ls list -->
+          <div v-else class="tmux-screen tmux-screen--ls mono">
+            <div class="tmux-cmd-line"><span class="tmux-ps1">$</span> tmux ls</div>
+
+            <div class="tmux-ls-list">
+              <button
+                v-for="s in SESSIONS"
+                :key="s.id"
+                type="button"
+                class="tmux-ls-row"
+                :class="{ 'is-selected': activeSessionId === s.id }"
+                @click="selectSession(s.id)"
+              >
+                <span class="tmux-ls-name">{{ s.id }}</span>
+                <span class="tmux-ls-meta">{{ s.status }} &middot; {{ s.host }}</span>
+                <span class="tmux-ls-cta">attach →</span>
+              </button>
+            </div>
+
+            <div class="tmux-prompt-line">
               <span class="tmux-ps1">$</span> {{ attachCmd }}<span class="tmux-cursor" aria-hidden="true"></span>
             </div>
           </div>
 
-          <!-- Iconic tmux Status Bar -->
-          <div class="tmux-statusbar mono">
+          <!-- Iconic tmux Green Status Bar (clickable window switcher) -->
+          <div class="tmux-statusbar mono" role="tablist" aria-label="Switch tmux window">
             <div class="tmux-sb-left">
-              <span class="tmux-sb-session">[{{ activeSession.id }}]</span>
-              <span class="tmux-sb-win is-active">{{ activeSession.win }}</span>
-              <span class="tmux-sb-win">1:shell-</span>
+              <span class="tmux-sb-session">[metrodeck]</span>
+              <button
+                v-for="s in SESSIONS"
+                :key="s.id"
+                type="button"
+                role="tab"
+                class="tmux-sb-win"
+                :class="{ 'is-active': activeSessionId === s.id }"
+                :aria-selected="activeSessionId === s.id"
+                @click="selectSession(s.id)"
+              >
+                {{ s.win }}{{ activeSessionId === s.id ? "*" : "" }}
+              </button>
             </div>
             <div class="tmux-sb-right">
-              <span>"{{ activeSession.host }}"</span>
-              <span>{{ isAttached ? "attached" : "detached" }}</span>
+              <span>{{ activeSession.host }}</span>
             </div>
           </div>
         </div>
