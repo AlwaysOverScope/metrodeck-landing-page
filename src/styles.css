@@ -3151,14 +3151,27 @@ code {
 
 .ascii-train-rig {
   position: relative;
-  width: 63ch;
-  max-width: 100%;
+  width: 89ch;
+  max-width: none;
+  align-self: flex-start;
+  margin-left: 30px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.42;
   display: flex;
   flex-direction: column;
   align-items: stretch;
+}
+
+.ascii-art--roof,
+.ascii-art--chassis {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.35) 82%, transparent 94%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.35) 82%, transparent 94%);
+}
+
+.ascii-rear {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, rgba(0, 0, 0, 0.35) 68%, transparent 96%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 32%, rgba(0, 0, 0, 0.35) 68%, transparent 96%);
 }
 
 .ascii-headlight-beam {
@@ -3270,12 +3283,21 @@ code {
 }
 
 .ascii-wheel {
-  color: var(--ae-text-primary);
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.ascii-wheel-rim {
+  color: #94a3b8;
+}
+
+.ascii-coupler {
+  color: #64748b;
 }
 
 .ascii-train-body {
   display: grid;
-  grid-template-columns: 22ch 32ch 9ch;
+  grid-template-columns: 22ch 32ch 35ch;
   align-items: center;
 }
 
@@ -7941,6 +7963,8 @@ code {
   }
   .ascii-train-rig {
     width: 100%;
+    margin-left: 0;
+    align-self: center;
     font-size: 8.5px;
   }
   .ascii-train-body {

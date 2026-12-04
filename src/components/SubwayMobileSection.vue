@@ -105,16 +105,16 @@ const phoneStatus = computed(() => {
             <span class="ascii-signal">{{ signalLabel }}</span>
           </div>
 
-          <!-- Precision 63ch ASCII Subway Locomotive / Car -->
+          <!-- Precision 88ch ASCII Subway Train (Car 1 + Coupler + Trailing Car 2 going offscreen) -->
           <div class="ascii-train-rig">
             <div class="ascii-headlight-beam" aria-hidden="true"></div>
 
-            <pre class="ascii-art ascii-art--roof" aria-hidden="true">                  .-------------.         .-------------.
-             .____|  <span class="ascii-dim">=========</span>  |_________|  <span class="ascii-dim">=========</span>  |_____.
-           ./  <span class="ascii-badge">(M)</span>  METRODECK                                 |
-         ./   .------.========================================|</pre>
+            <pre class="ascii-art ascii-art--roof" aria-hidden="true">                  .-------------.         .-------------.                 .-------------.
+             .____|  <span class="ascii-dim">=========</span>  |_________|  <span class="ascii-dim">=========</span>  |_____.     .____|  <span class="ascii-dim">=========</span>  |
+           ./  <span class="ascii-badge">(M)</span>  METRODECK                                 |<span class="ascii-coupler">###</span>|  <span class="ascii-badge">(M)</span>  METRODECK     
+         ./   .------.========================================|<span class="ascii-coupler">###</span>|======================</pre>
 
-            <!-- Cabin Row: Angled Front Cab (22ch) + Clean Status Phone Window (32ch) + Rear Door (9ch) -->
+            <!-- Cabin Row: Angled Front Cab (22ch) + Clean Status Phone Window (32ch) + Rear Door + Coupler + Car 2 -->
             <div class="ascii-train-body">
               <pre class="ascii-cab" aria-hidden="true">        /   /|      ||
        /   / |      ||
@@ -146,19 +146,21 @@ const phoneStatus = computed(() => {
                 </div>
               </div>
 
-              <pre class="ascii-rear" aria-hidden="true">|.----.||
-||    |||
-|| <span class="ascii-dim">[]</span> |||
-||    |||
-||    |||
-||    |||
-||    |<span class="ascii-tail">*</span>|
-|'----'||</pre>
+              <pre class="ascii-rear" aria-hidden="true">|.----.||<span class="ascii-coupler">###</span>||  .-------.  .-------
+||    |||<span class="ascii-coupler">###</span>||  |       |  |       
+|| <span class="ascii-dim">[]</span> |||<span class="ascii-coupler">###</span>||  |  <span class="ascii-dim">[ ]</span>  |  |  <span class="ascii-dim">[ ]</span>  
+||    |||<span class="ascii-coupler">###</span>||  |       |  |       
+||    |||<span class="ascii-coupler">###</span>||  '-------'  '-------
+||    |||<span class="ascii-coupler">###</span>||_____________________
+||    |||<span class="ascii-coupler">###</span>||                     
+|'----'||<span class="ascii-coupler">###</span>||_____________________</pre>
             </div>
 
-            <!-- Undercarriage, Wheels & Couplers -->
-            <pre class="ascii-art ascii-art--chassis" aria-hidden="true">      |======[======]================================[====]===|
-  <span class="ascii-dim">[==]</span> '--<span class="ascii-wheel">(●)===(●)</span>-----------------------------<span class="ascii-wheel">(●)===(●)</span>--' <span class="ascii-dim">[=]</span></pre>
+            <!-- Undercarriage, Steel Bogie Wheels & Trailing Car -->
+            <pre class="ascii-art ascii-art--chassis" aria-hidden="true">      |==+-----------+=========================+-----------+==|<span class="ascii-coupler">###</span>|==+-----------+=====
+      `-/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\_______________________/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\_<span class="ascii-coupler">===</span>_/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\____
+        <span class="ascii-wheel">( O )=( O )</span>                             <span class="ascii-wheel">( O )=( O )</span>       <span class="ascii-wheel">( O )=( O )</span>      
+         <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>                               <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>         <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>       </pre>
           </div>
 
           <!-- Live Flowing Time-Series Signal-Bar Train Track (new bars enter left, flow right under wheels) -->
