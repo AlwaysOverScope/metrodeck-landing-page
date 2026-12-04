@@ -6,6 +6,7 @@ import HeroSection from "./components/HeroSection.vue";
 import TrustBoundarySection from "./components/TrustBoundarySection.vue";
 import WorkspaceToolsSection from "./components/WorkspaceToolsSection.vue";
 import TmuxControlSection from "./components/TmuxControlSection.vue";
+import MachineTerminalsSection from "./components/MachineTerminalsSection.vue";
 import SubwayMobileSection from "./components/SubwayMobileSection.vue";
 import ProvidersGrid from "./components/ProvidersGrid.vue";
 import QuickstartSection from "./components/QuickstartSection.vue";
@@ -111,6 +112,7 @@ onUnmounted(() => {
       <HeroSection />
       <WorkspaceToolsSection />
       <TmuxControlSection />
+      <MachineTerminalsSection />
       <SubwayMobileSection />
       <QuickstartSection />
       <ProvidersGrid />

@@ -363,9 +363,6 @@ onBeforeUnmount(() => {
             </svg>
             Other Machines
           </span>
-          <button type="button" class="infra-toggle-btn mono" @click="toggleAllVms">
-            {{ connectedCount === remoteVms.length ? "Local only" : "Connect all" }}
-          </button>
         </div>
 
         <!-- Extra Left Area: Data Sync + Left Pairing Bridge (Tier 2) -->

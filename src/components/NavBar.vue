@@ -161,6 +161,7 @@ onUnmounted(() => {
       <a class="nav-mobile-link" href="#mission-control" @click="closeMobileMenu">Workspace</a>
       <a class="nav-mobile-link" href="#workspace-tools" @click="closeMobileMenu">Spec Notepad</a>
       <a class="nav-mobile-link" href="#tmux" @click="closeMobileMenu">tmux</a>
+      <a class="nav-mobile-link" href="#terminals" @click="closeMobileMenu">Terminals</a>
       <a class="nav-mobile-link" href="#subway-mode" @click="closeMobileMenu">Mobile</a>
       <a class="nav-mobile-link" href="#quickstart" @click="closeMobileMenu">Self-Hosted</a>
       <a class="nav-mobile-link" href="#providers" @click="closeMobileMenu">Platforms &amp; Agents</a>

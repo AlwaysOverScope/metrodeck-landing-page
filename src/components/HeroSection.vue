@@ -1,5 +1,4 @@
 <script setup>
-import MissionControlPreview from "./MissionControlPreview.vue";
 import { useReleaseDownload } from "../composables/useReleaseDownload.js";
 
 const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage } = useReleaseDownload();
@@ -54,8 +53,18 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
         </div>
       </div>
 
-      <div data-rise style="--d: 200ms">
-        <MissionControlPreview />
+      <div id="mission-control" class="hero-shot-wrap" data-rise style="--d: 200ms">
+        <div class="hero-shot-frame">
+          <img
+            src="/hero-app.png"
+            alt="MetroDeck desktop app managing sandboxed Claude Code, Antigravity, and Codex sessions across projects and homelab machines"
+            width="2720"
+            height="1640"
+            class="hero-shot-img"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
       </div>
     </div>
   </section>
