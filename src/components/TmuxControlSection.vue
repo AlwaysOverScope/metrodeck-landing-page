@@ -140,18 +140,8 @@ const viewMode = ref("cli"); // "cli" | "chat"
               </div>
             </div>
 
-            <!-- View B: Authentic ASCII-Drawn Claude Code Terminal in tmux -->
+            <!-- View B: Clean Claude Code Terminal in tmux -->
             <div v-else key="cli" class="tmux-ascii-view mono">
-              <div class="cc-banner">
-                <pre class="cc-mascot" aria-hidden="true"> ▐▛███▜▌
-▝▜█████▛▘
-  ▘▘ ▝▝</pre>
-                <div class="cc-banner-meta">
-                  <div class="cc-banner-title">Claude Code <span>v2.1</span></div>
-                  <div class="cc-banner-sub">Sonnet 4 &middot; ~/contract-a (feat/invoice-sync)</div>
-                </div>
-              </div>
-
               <div class="cc-user-line">
                 <span class="cc-gt">&gt;</span> Prevent duplicate invoices if a request retries.
               </div>
