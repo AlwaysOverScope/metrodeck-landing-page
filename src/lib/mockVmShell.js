@@ -422,12 +422,24 @@ export function createMockVmShell() {
       return { lines: out, clear: false, toast };
     }
 
+    const isDemoSystemPath = (absPath) =>
+      /^\/(etc\/.+|var|usr|proc|sys|dev|tmp|root|opt|bin|sbin|lib|lib64|boot|srv|mnt|run)(\/|$)/.test(
+        absPath
+      );
+
     if (cmd === "cd") {
       const target = rest[0] || "~";
       const next = target === "-" ? prevCwd : normalizePath(target);
       const node = getNode(next);
       if (!node) {
-        out.push({ cls: "t-deny", text: `cd: ${target}: No such file or directory` });
+        if (isDemoSystemPath(next)) {
+          out.push({
+            cls: "t-warn",
+            text: `cd: ${target}: Sadly this is just a demo, not a real VM`,
+          });
+        } else {
+          out.push({ cls: "t-deny", text: `cd: ${target}: No such file or directory` });
+        }
       } else if (node.type !== "dir") {
         out.push({ cls: "t-deny", text: `cd: ${target}: Not a directory` });
       } else {
@@ -445,7 +457,14 @@ export function createMockVmShell() {
       const abs = pathArg ? normalizePath(pathArg) : cwd;
       const node = getNode(abs);
       if (!node) {
-        out.push({ cls: "t-deny", text: `ls: cannot access '${pathArg}': No such file or directory` });
+        if (isDemoSystemPath(abs)) {
+          out.push({
+            cls: "t-warn",
+            text: `ls: ${pathArg}: Sadly this is just a demo, not a real VM`,
+          });
+        } else {
+          out.push({ cls: "t-deny", text: `ls: cannot access '${pathArg}': No such file or directory` });
+        }
         return { lines: out, clear: false, toast };
       }
       if (node.type === "file") {

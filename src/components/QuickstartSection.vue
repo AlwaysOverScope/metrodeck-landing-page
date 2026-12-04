@@ -197,34 +197,15 @@ function mobileCurve(baseY) {
               aria-hidden="true"
             ></span>
 
-            <div class="infra-node infra-node--ui">
+            <div class="infra-node infra-node--app">
               <div class="infra-node-main">
                 <MetroDeckLogo :size="20" />
                 <div>
                   <strong>MetroDeck App</strong>
-                  <span class="mono">Desktop &amp; Mobile UI</span>
+                  <span class="mono">Desktop App</span>
                 </div>
               </div>
-              <span class="infra-tag mono">UI</span>
-            </div>
-
-            <div class="infra-internal-link" aria-hidden="true">
-              <span class="infra-vline"></span>
-            </div>
-
-            <div class="infra-node infra-node--daemon">
-              <div class="infra-node-main">
-                <span class="infra-icon infra-icon--daemon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
-                  </svg>
-                </span>
-                <div>
-                  <strong>metrodeck-daemon</strong>
-                  <span class="mono">127.0.0.1:8420 · SQLite</span>
-                </div>
-              </div>
+              <span class="infra-tag mono">App</span>
             </div>
 
             <div class="infra-internal-link" aria-hidden="true">
@@ -268,7 +249,7 @@ function mobileCurve(baseY) {
               <span class="infra-mobile-left-port" aria-hidden="true"></span>
               <span class="infra-mobile-right-port" aria-hidden="true"></span>
 
-              <div class="infra-node infra-node--ui">
+              <div class="infra-node infra-node--app">
                 <div class="infra-node-main">
                   <MetroDeckLogo :size="20" />
                   <div>

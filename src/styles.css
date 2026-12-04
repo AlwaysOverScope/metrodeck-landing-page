@@ -4065,11 +4065,11 @@ code {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(139, 125, 255, 0.30);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 20px 18px;
   box-shadow: var(--ae-shadow-frame), inset 0 1px 0 rgba(139, 125, 255, 0.14);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   transition: opacity 0.28s ease, filter 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
@@ -4086,10 +4086,15 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 15px 16px;
   border-radius: 10px;
   background: var(--ae-bg-canvas);
   border: 1px solid var(--ae-border-subtle);
+}
+
+.infra-node--app {
+  background: linear-gradient(135deg, rgba(139, 125, 255, 0.10), rgba(88, 180, 255, 0.04));
+  border-color: rgba(139, 125, 255, 0.36);
 }
 
 .infra-node--daemon {
@@ -4177,7 +4182,9 @@ code {
 .infra-internal-link {
   display: flex;
   justify-content: center;
-  height: 18px;
+  flex: 1;
+  min-height: 24px;
+  max-height: 52px;
   align-items: center;
 }
 
@@ -4441,11 +4448,15 @@ code {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(52, 211, 153, 0.42);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 14px 16px;
   box-shadow: var(--ae-shadow-frame), inset 0 1px 0 rgba(52, 211, 153, 0.14);
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.infra-mobile-card .infra-node {
+  padding: 12px 14px;
 }
 
 .infra-mobile-right-port {
