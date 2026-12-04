@@ -56,10 +56,11 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
       <div id="mission-control" class="hero-shot-wrap" data-rise style="--d: 200ms">
         <div class="hero-shot-frame">
           <img
-            src="/hero-app.png"
+            src="/hero-app-1x.png"
+            srcset="/hero-app-1x.png 1x, /hero-app.png 2x"
             alt="MetroDeck desktop app managing sandboxed Claude Code, Antigravity, and Codex sessions across projects and homelab machines"
-            width="2720"
-            height="1640"
+            width="1120"
+            height="680"
             class="hero-shot-img"
             decoding="async"
             fetchpriority="high"
