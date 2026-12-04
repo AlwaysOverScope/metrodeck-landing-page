@@ -158,8 +158,8 @@ onBeforeUnmount(() => {
         <!-- Left Column: Why tmux matters -->
         <div class="tmux-copy-col">
           <p class="tmux-lead">
-            Every agent runs in a real <code class="tmux-code mono">tmux</code> session. Switch between chat and the
-            terminal anytime.
+            Every agent runs in a real <code class="tmux-code mono">tmux</code> session &mdash; so your work keeps
+            running even when you close the app, and you can jump straight into the CLI whenever an agent needs a hand.
           </p>
 
           <div class="tmux-points">
