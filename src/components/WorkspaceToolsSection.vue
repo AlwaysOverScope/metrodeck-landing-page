@@ -1,5 +1,11 @@
 <script setup>
-import { ref, computed, nextTick, onBeforeUnmount } from "vue";
+import { ref, computed, nextTick, onMounted, onBeforeUnmount } from "vue";
+import { detectPlatform } from "../composables/useReleaseDownload.js";
+
+const isMac = ref(false);
+const sendShortcutLabel = computed(() => (isMac.value ? "⌘↵" : "Ctrl+↵"));
+const sectionRef = ref(null);
+const notepadRef = ref(null);
 
 const AGENTS = [
   { id: "claude", name: "Claude Code", short: "Claude", color: "#E07A57" },
@@ -320,31 +326,63 @@ function resolveDispatch(dispatchId) {
   };
 }
 
-function handleNotepadKeydown(e) {
+function isSectionInViewport() {
+  const el = sectionRef.value;
+  if (!el || typeof window === "undefined") return false;
+  const r = el.getBoundingClientRect();
+  return r.bottom > 40 && r.top < window.innerHeight - 40;
+}
+
+function handleGlobalKeydown(e) {
   if (!selectedText.value) return;
-  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+
+  const isSendCombo =
+    ((e.metaKey || e.ctrlKey) && e.key === "Enter") ||
+    (e.ctrlKey && e.code === "Space");
+  const isEsc = e.key === "Escape";
+  if (!isSendCombo && !isEsc) return;
+
+  // Never hijack hotkeys when the user is typing in an input/textarea outside the Spec Notepad
+  const target = e.target;
+  const insideNotepad = Boolean(notepadRef.value && target && notepadRef.value.contains(target));
+  const isEditable =
+    target &&
+    (target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.isContentEditable);
+  if (isEditable && !insideNotepad) return;
+  if (!insideNotepad && !isSectionInViewport()) return;
+
+  if (isSendCombo) {
     e.preventDefault();
     dispatchSelection(activeAgentId.value);
     return;
   }
-  if (e.ctrlKey && e.code === "Space") {
-    e.preventDefault();
-    dispatchSelection(activeAgentId.value);
-    return;
-  }
-  if (e.key === "Escape") {
+  if (isEsc) {
     clearSelection();
   }
 }
 
+onMounted(() => {
+  const detected = detectPlatform(
+    navigator.userAgent || "",
+    navigator.userAgentData?.platform || navigator.platform || ""
+  );
+  isMac.value = detected.os === "mac";
+  window.addEventListener("keydown", handleGlobalKeydown);
+});
+
 onBeforeUnmount(() => {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("keydown", handleGlobalKeydown);
+  }
   for (const t of activeTimers) clearTimeout(t);
   activeTimers.clear();
 });
 </script>
 
 <template>
-  <section id="workspace-tools" class="section">
+  <section id="workspace-tools" ref="sectionRef" class="section">
     <div class="container">
       <div class="section-head">
         <h2>Organize every project. Keep your tools close.</h2>
@@ -378,7 +416,7 @@ onBeforeUnmount(() => {
               </span>
               <div>
                 <strong>Highlight-to-agent Spec Notepad</strong>
-                <p>Highlight any line in your markdown scratchpad and press <kbd class="wt-inline-kbd mono">⌘↵</kbd> to send it straight to an agent &mdash; with live status bubbles inline.</p>
+                <p>Highlight any line in your markdown scratchpad and press <kbd class="wt-inline-kbd mono">{{ sendShortcutLabel }}</kbd> to send it straight to an agent &mdash; with live status bubbles inline.</p>
               </div>
             </div>
 
@@ -398,10 +436,10 @@ onBeforeUnmount(() => {
 
         <!-- Right Column: Project Tabs + Live Interactive Spec Notepad -->
         <div
+          ref="notepadRef"
           class="wt-notepad"
           role="region"
           aria-label="Interactive Spec Notepad preview"
-          @keydown="handleNotepadKeydown"
         >
           <!-- Attached Project Tabs Strip -->
           <div class="wt-notepad-tabbar" role="tablist" aria-label="Switch demo project">
@@ -571,7 +609,7 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     class="wt-sel-primary"
-                    :title="`Send highlight to ${activeAgent.name} (⌘↵)`"
+                    :title="`Send highlight to ${activeAgent.name} (${sendShortcutLabel})`"
                     @mousedown.prevent
                     @click="dispatchSelection(activeAgentId)"
                   >
@@ -584,7 +622,7 @@ onBeforeUnmount(() => {
                       />
                     </svg>
                     <span>Send to {{ activeAgent.short }}</span>
-                    <span class="wt-sel-kbd mono">⌘↵</span>
+                    <span class="wt-sel-kbd mono">{{ sendShortcutLabel }}</span>
                   </button>
 
                   <button
