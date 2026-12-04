@@ -3433,6 +3433,48 @@ code {
   border-color: rgba(52, 211, 153, 0.34);
 }
 
+.platform-card--download {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.22s ease, background-color 0.18s ease;
+}
+
+.platform-card--download:hover,
+.platform-card--download:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.68);
+  background: linear-gradient(
+    155deg,
+    rgba(52, 211, 153, 0.12),
+    color-mix(in srgb, var(--ae-bg-surface) 95%, transparent)
+  );
+  box-shadow:
+    0 12px 28px -12px rgba(52, 211, 153, 0.34),
+    0 0 0 1px rgba(52, 211, 153, 0.18);
+  outline: none;
+}
+
+.platform-dl-glyph {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  color: rgba(52, 211, 153, 0.62);
+  background: rgba(52, 211, 153, 0.06);
+  border: 1px solid rgba(52, 211, 153, 0.18);
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.platform-card--download:hover .platform-dl-glyph,
+.platform-card--download:focus-visible .platform-dl-glyph {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  transform: translateY(1px);
+}
+
 .platform-card.is-yours {
   opacity: 1;
   border-color: rgba(139, 125, 255, 0.56);
@@ -3495,6 +3537,50 @@ code {
 
 .platform-status {
   font-size: 10.5px;
+}
+
+.platform-status-swap {
+  position: relative;
+  display: block;
+  height: 16px;
+  overflow: hidden;
+}
+
+.platform-status--rest,
+.platform-status--hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.platform-status--hover {
+  color: #e7fcef;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.platform-status--hover svg {
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.platform-card--download:hover .platform-status--rest,
+.platform-card--download:focus-visible .platform-status--rest {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.platform-card--download:hover .platform-status--hover,
+.platform-card--download:focus-visible .platform-status--hover {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .platform-status.is-live {

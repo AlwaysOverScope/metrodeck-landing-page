@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted } from "vue";
-import { detectPlatform } from "../composables/useReleaseDownload.js";
+import { detectPlatform, usePlatformDownloads } from "../composables/useReleaseDownload.js";
 
 const detectedOs = ref("unknown");
+const { downloads } = usePlatformDownloads();
 
 onMounted(() => {
   const detected = detectPlatform(
@@ -91,15 +92,26 @@ const HOSTS = [
       <div class="platforms-block">
         <div class="stack-tower-label mono">PLATFORMS</div>
         <div class="platforms-strip">
-          <article
+          <component
+            :is="plat.available ? 'a' : 'article'"
             v-for="plat in PLATFORMS"
             :key="plat.id"
             class="platform-card"
             :class="{
               'is-yours': detectedOs === plat.id,
               'is-available': plat.available,
+              'platform-card--download': plat.available,
               'is-soon': !plat.available,
             }"
+            :href="plat.available ? downloads[plat.id]?.href : undefined"
+            :download="plat.available && downloads[plat.id]?.isDirect ? downloads[plat.id].assetName : undefined"
+            :title="
+              plat.available
+                ? downloads[plat.id]?.assetName
+                  ? `Download ${downloads[plat.id].assetName}`
+                  : `Download MetroDeck for ${plat.name}`
+                : undefined
+            "
           >
             <div class="platform-card-top">
               <span class="platform-icon" aria-hidden="true">
@@ -133,15 +145,31 @@ const HOSTS = [
               </span>
 
               <span v-if="detectedOs === plat.id" class="platform-yours-pill mono">Your OS</span>
+              <span v-else-if="plat.available" class="platform-dl-glyph" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </span>
             </div>
 
             <div class="platform-card-bottom">
               <strong>{{ plat.name }}</strong>
-              <span class="platform-status mono" :class="plat.available ? 'is-live' : 'is-soon'">
-                {{ plat.available ? "Available" : "Coming soon" }}
+              <span v-if="plat.available" class="platform-status-swap mono">
+                <span class="platform-status platform-status--rest is-live">Available</span>
+                <span class="platform-status platform-status--hover" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <path d="M5 20h14" />
+                  </svg>
+                  Click to download
+                </span>
               </span>
+              <span v-else class="platform-status mono is-soon">Coming soon</span>
             </div>
-          </article>
+          </component>
         </div>
       </div>
 

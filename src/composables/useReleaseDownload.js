@@ -234,3 +234,76 @@ export function useReleaseDownload() {
     releasesPage,
   };
 }
+
+export function usePlatformDownloads() {
+  const defaultEntry = () => ({
+    href: RELEASES_FALLBACK_PAGE,
+    assetName: "",
+    releaseTag: "",
+    isDirect: false,
+  });
+
+  const downloads = ref({
+    win: defaultEntry(),
+    mac: defaultEntry(),
+    linux: defaultEntry(),
+    android: defaultEntry(),
+    web: defaultEntry(),
+  });
+
+  onMounted(async () => {
+    const releases = await fetchReleases();
+    if (!releases.length) return;
+
+    const latestAppRelease = pickLatestByPredicate(
+      releases,
+      (r) =>
+        /^app-v/i.test(r.tag_name || "") ||
+        (/^v\d/i.test(r.tag_name || "") && hasDesktopInstaller(r.assets))
+    );
+    const latestCoreRelease = pickLatestByPredicate(releases, (r) => /^v\d/i.test(r.tag_name || ""));
+    const primaryRelease = latestAppRelease || latestCoreRelease || releases[0];
+    const candidates = [latestAppRelease, latestCoreRelease].filter(Boolean);
+    const fallbackUrl = primaryRelease?.html_url || RELEASES_FALLBACK_PAGE;
+    const fallbackTag = primaryRelease ? normalizeDisplayTag(primaryRelease.tag_name || "") : "";
+
+    const next = {};
+    for (const platId of ["win", "mac", "linux", "android", "web"]) {
+      let resolved = {
+        href: fallbackUrl,
+        assetName: "",
+        releaseTag: fallbackTag,
+        isDirect: false,
+      };
+
+      for (const rel of candidates) {
+        let asset = null;
+        if (platId === "web") {
+          asset = (rel.assets || []).find(
+            (a) => a && typeof a.name === "string" && a.name.toLowerCase().includes("ui-web")
+          );
+        } else {
+          asset = pickInstallerAsset(rel.assets || [], {
+            os: platId,
+            arch: platId === "mac" || platId === "android" ? "aarch64" : "x86_64",
+          });
+        }
+        if (asset?.browser_download_url) {
+          resolved = {
+            href: asset.browser_download_url,
+            assetName: asset.name,
+            releaseTag: normalizeDisplayTag(rel.tag_name || ""),
+            isDirect: true,
+          };
+          break;
+        }
+      }
+
+      next[platId] = resolved;
+    }
+
+    downloads.value = next;
+  });
+
+  return { downloads };
+}
