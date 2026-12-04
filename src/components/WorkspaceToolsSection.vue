@@ -28,7 +28,7 @@ const PROJECTS = ref([
     branch: "main",
     color: "#E57000",
     file: "Runbook.md",
-    note: `# Homelab Setup Checklist\n\n- [ ] Spin up a fresh Ubuntu sandbox VM on Proxmox\n- [ ] Auto-shut down servers if UPS battery drops below 20%\n- [ ] Lock SSH access to our private VPN network`,
+    note: `# Homelab Setup Checklist\n\n- [ ] Spin up a fresh Ubuntu sandbox VM on Proxmox\n- [ ] Auto-shut down servers if UPS battery drops below 20%\n- [ ] Upgrade SSH and VPN tunnels to post-quantum encryption`,
   },
   {
     id: "side-saas",
@@ -246,8 +246,8 @@ function buildSimulatedReply(excerpt, agent, proj, extraNote) {
   if (low.includes("ups") || low.includes("battery") || low.includes("20%")) {
     return `Configured automatic graceful shutdown when UPS battery drops below 20%.`;
   }
-  if (low.includes("ssh") || low.includes("vpn")) {
-    return `Restricted SSH firewall rules to private VPN peers only.`;
+  if (low.includes("post-quantum") || low.includes("quantum") || low.includes("ssh") || low.includes("vpn")) {
+    return `Enabled hybrid post-quantum key exchange across SSH and VPN tunnels — all peers verified.`;
   }
   if (low.includes("mobile") || low.includes("signal")) {
     return `Verified offline queue replays cleanly once signal returns — zero duplicate runs.`;
