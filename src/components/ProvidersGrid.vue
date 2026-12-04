@@ -54,6 +54,14 @@ const HOSTS = [
     border: "rgba(229, 112, 0, 0.34)",
   },
   {
+    id: "cloud",
+    name: "Cloud VMs",
+    desc: "AWS · Hetzner · DigitalOcean · Any VPS",
+    accent: "#58B4FF",
+    bg: "rgba(88, 180, 255, 0.13)",
+    border: "rgba(88, 180, 255, 0.34)",
+  },
+  {
     id: "docker",
     name: "Local & Docker",
     desc: "Single box or container",
@@ -212,6 +220,11 @@ const HOSTS = [
                   <path d="M19.5 5.5 13 12l6.5 6.5" />
                   <path d="M8.5 5.5 12 9l3.5-3.5" opacity="0.55" />
                   <path d="M8.5 18.5 12 15l3.5 3.5" opacity="0.55" />
+                </svg>
+
+                <!-- Cloud VMs Mark -->
+                <svg v-else-if="item.id === 'cloud'" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 18H7a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17.3 7.7 4 4 0 0 1 17.5 18Z" />
                 </svg>
 
                 <!-- Docker Containers Mark -->
