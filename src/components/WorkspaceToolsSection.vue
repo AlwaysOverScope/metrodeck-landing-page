@@ -14,7 +14,7 @@ const PROJECTS = ref([
     branch: "feat/invoice-sync",
     color: "#8B7DFF",
     file: "Scratchpad.md",
-    note: `# Contract A — Q4 Sync Spec\n\n- [ ] Guard invoice.send with UUIDv7 idempotency ledger\n- [ ] Keep Stripe keys strictly in Bitwarden on host\n- [ ] Pause for 1-tap phone approval before sending $4,250`,
+    note: `# Contract A — Billing Tasks\n\n- [ ] Prevent duplicate invoices if a request retries\n- [ ] Add PDF export button to the billing page\n- [ ] Ask for approval before sending the $4,250 invoice`,
   },
   {
     id: "homelab-ops",
@@ -22,7 +22,7 @@ const PROJECTS = ref([
     branch: "main",
     color: "#E57000",
     file: "Runbook.md",
-    note: `# Proxmox Cluster Runbook\n\n- [ ] Clone dev-vm-104 from Ubuntu Firecracker template\n- [ ] Monitor NUT UPS battery threshold (shutdown at 20%)\n- [ ] Route remote nodes over NetBird mesh only`,
+    note: `# Homelab Setup Checklist\n\n- [ ] Spin up a fresh Ubuntu sandbox VM on Proxmox\n- [ ] Auto-shut down servers if UPS battery drops below 20%\n- [ ] Lock SSH access to our private VPN network`,
   },
   {
     id: "side-saas",
@@ -30,7 +30,7 @@ const PROJECTS = ref([
     branch: "feat/mobile-offline",
     color: "#34D399",
     file: "Scratchpad.md",
-    note: `# Weekend Launch Checklist\n\n- [ ] Verify SQLite WAL outbox flush on choppy LTE\n- [ ] Run cargo test --workspace before tagging v0.2.0\n- [ ] Ship Windows installer first, queue macOS/Linux next`,
+    note: `# Weekend Launch Checklist\n\n- [ ] Retry failed mobile actions once signal comes back\n- [ ] Run the full test suite before cutting v0.2.0\n- [ ] Publish the Windows installer to GitHub Releases`,
   },
 ]);
 
@@ -40,7 +40,7 @@ const activeAgentId = ref("claude");
 
 // Highlight / Selection state
 const selectedBlockIdx = ref(1); // Pre-highlight first bullet so the flow is immediately visible
-const selectedText = ref("Guard invoice.send with UUIDv7 idempotency ledger");
+const selectedText = ref("Prevent duplicate invoices if a request retries");
 const isCustomSelection = ref(false);
 const quickNoteOpen = ref(false);
 const quickNoteText = ref("");
@@ -225,26 +225,32 @@ async function openQuickNote() {
 
 function buildSimulatedReply(excerpt, agent, proj, extraNote) {
   const low = excerpt.toLowerCase();
-  if (low.includes("uuidv7") || low.includes("idempotency") || low.includes("invoice.send")) {
-    return `Added UUIDv7 idempotency check in invoice.rs on ${proj.branch} — 4 tests passing in sandbox.`;
+  if (low.includes("duplicate") || low.includes("retries")) {
+    return `Added a retry guard to invoice.rs on ${proj.branch} — 4 billing tests passing in sandbox.`;
   }
-  if (low.includes("bitwarden") || low.includes("stripe")) {
-    return `Verified STRIPE_SECRET resolves host-only via Bitwarden; zero raw secrets mounted in sandbox.`;
+  if (low.includes("pdf") || low.includes("export")) {
+    return `Added the PDF export action to BillingView.vue and verified invoice rendering.`;
   }
-  if (low.includes("approval") || low.includes("4,250") || low.includes("phone")) {
-    return `Gated invoice.send ($4,250) behind 1-tap mobile approval rule in policy.toml.`;
+  if (low.includes("approval") || low.includes("4,250")) {
+    return `Gated the $4,250 invoice send behind 1-tap approval in your Inbox.`;
   }
-  if (low.includes("firecracker") || low.includes("dev-vm") || low.includes("proxmox")) {
-    return `Queued Firecracker template clone for dev-vm-104 on pve-01 (sandbox isolated).`;
+  if (low.includes("ubuntu") || low.includes("proxmox") || low.includes("sandbox vm")) {
+    return `Cloned a fresh isolated Ubuntu sandbox VM from template on Proxmox.`;
   }
-  if (low.includes("ups") || low.includes("battery") || low.includes("netbird")) {
-    return `Checked NUT 20% threshold hook and confirmed NetBird peer-only mesh routing.`;
+  if (low.includes("ups") || low.includes("battery") || low.includes("20%")) {
+    return `Configured automatic graceful shutdown when UPS battery drops below 20%.`;
   }
-  if (low.includes("sqlite") || low.includes("wal") || low.includes("lte")) {
-    return `Simulated 45s tunnel drop — SQLite WAL outbox flushed 3 queued approvals cleanly.`;
+  if (low.includes("ssh") || low.includes("vpn")) {
+    return `Restricted SSH firewall rules to private VPN peers only.`;
   }
-  if (low.includes("cargo test") || low.includes("v0.2.0")) {
-    return `Running cargo test --workspace inside ${proj.name} sandbox on ${proj.branch}.`;
+  if (low.includes("mobile") || low.includes("signal")) {
+    return `Verified offline queue replays cleanly once signal returns — zero duplicate runs.`;
+  }
+  if (low.includes("test suite") || low.includes("v0.2.0")) {
+    return `Running the full test suite inside ${proj.name} sandbox on ${proj.branch}.`;
+  }
+  if (low.includes("windows") || low.includes("installer") || low.includes("release")) {
+    return `Built the Windows setup installer and drafted the GitHub Release upload.`;
   }
   if (extraNote) {
     return `Picked up on ${proj.branch} with note ("${extraNote.slice(0, 48)}") — streaming changes to Work view.`;
@@ -345,27 +351,8 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="wt-grid">
-        <!-- Left Column: Multi-Project Tabs + Workspace Capabilities -->
+        <!-- Left Column: Workspace Capabilities -->
         <div class="wt-left">
-          <div class="wt-tabs-block">
-            <div class="stack-tower-label mono">PROJECTS</div>
-            <div class="wt-project-tabs" role="tablist" aria-label="Switch demo project">
-              <button
-                v-for="proj in PROJECTS"
-                :key="proj.id"
-                type="button"
-                role="tab"
-                class="wt-project-tab"
-                :class="{ 'is-active': activeProjectId === proj.id }"
-                :aria-selected="activeProjectId === proj.id"
-                @click="selectProject(proj.id)"
-              >
-                <span class="wt-tab-dot" :style="{ background: proj.color }" aria-hidden="true"></span>
-                <span>{{ proj.name }}</span>
-              </button>
-            </div>
-          </div>
-
           <div class="wt-features">
             <div class="wt-feature-row">
               <span class="wt-feature-icon wt-feature-icon--tabs" aria-hidden="true">
@@ -409,19 +396,36 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Right Column: Live Interactive Spec Notepad Drawer with Highlight-to-Agent Flow -->
+        <!-- Right Column: Project Tabs + Live Interactive Spec Notepad -->
         <div
           class="wt-notepad"
           role="region"
           aria-label="Interactive Spec Notepad preview"
           @keydown="handleNotepadKeydown"
         >
+          <!-- Attached Project Tabs Strip -->
+          <div class="wt-notepad-tabbar" role="tablist" aria-label="Switch demo project">
+            <button
+              v-for="proj in PROJECTS"
+              :key="proj.id"
+              type="button"
+              role="tab"
+              class="wt-notepad-tab"
+              :class="{ 'is-active': activeProjectId === proj.id }"
+              :style="{ '--tab-color': proj.color }"
+              :aria-selected="activeProjectId === proj.id"
+              @click="selectProject(proj.id)"
+            >
+              <span class="wt-tab-dot" :style="{ background: proj.color }" aria-hidden="true"></span>
+              <span>{{ proj.name }}</span>
+            </button>
+          </div>
+
           <div class="wt-notepad-head">
             <div class="wt-notepad-meta">
               <span class="wt-notepad-eyebrow mono">SPEC NOTEPAD</span>
               <span class="wt-notepad-file mono">
-                <i :style="{ background: activeProject.color }"></i>
-                {{ activeProject.name }} / {{ activeProject.file }}
+                {{ activeProject.file }}
               </span>
             </div>
 
