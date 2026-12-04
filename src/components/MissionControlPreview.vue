@@ -176,8 +176,8 @@ const vmTerminalRef = ref(null);
 const vmInputRef = ref(null);
 const vmHistoryIdx = ref(-1);
 const vmLines = ref([
-  { cls: "t-prompt", promptPath: "~/contract-a", cmd: "lockctl status" },
-  { cls: "t-ok", text: "sandbox sb-41 · firecracker · zero direct internet" },
+  { cls: "t-prompt", promptPath: "~/contract-a", cmd: "ls" },
+  { cls: "t-ok", text: "Cargo.toml  README.md  crates/  drafts/" },
   { cls: "t-dim", text: "type 'help' or any Linux / git / cargo command inline" },
 ]);
 
@@ -553,11 +553,7 @@ function onVmKeydown(e) {
         </div>
 
         <div class="md-project-meta mono">
-          <span class="md-meta-chip">
-            <span class="dot" style="color: var(--ae-ok-fg)"></span>
-            sb-41 · Firecracker
-          </span>
-          <span class="md-meta-chip">{{ SESSIONS.length }} agents</span>
+          <span class="md-meta-chip">{{ SESSIONS.length }} sessions</span>
         </div>
       </div>
 
@@ -667,9 +663,7 @@ function onVmKeydown(e) {
                       </svg>
                     </span>
                     <strong>{{ activeSession.name }}</strong>
-                    <span class="md-chat-sub mono">sb-41 · isolated</span>
                   </div>
-                  <span class="md-egress-tag mono">no internet</span>
                 </div>
 
                 <div ref="transcriptRef" class="md-transcript md-transcript--t3">
@@ -746,7 +740,7 @@ function onVmKeydown(e) {
                   <div v-if="thinkingId === activeSession.id" class="t3-turn t3-turn--agent">
                     <div class="t3-agent-head">
                       <span class="dot dot--pulse" style="color: var(--ae-accent-primary)"></span>
-                      <span class="t3-agent-name mono">Working in sb-41...</span>
+                      <span class="t3-agent-name mono">Working...</span>
                     </div>
                   </div>
                 </div>
@@ -839,8 +833,7 @@ function onVmKeydown(e) {
               <div class="md-pane-toolbar">
                 <div class="md-pane-title">
                   <span class="dot" style="color: var(--ae-ok-fg)"></span>
-                  <strong class="mono">sb-41</strong>
-                  <span class="md-egress-tag mono">firecracker · zero internet</span>
+                  <strong>Terminal</strong>
                 </div>
                 <button type="button" class="md-quick-chip" @click="clearVmTerminal">Clear</button>
               </div>
