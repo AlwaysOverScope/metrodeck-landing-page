@@ -3,9 +3,9 @@ import { ref, computed, nextTick, onBeforeUnmount } from "vue";
 import MetroDeckLogo from "./MetroDeckLogo.vue";
 
 const SETUPS = [
-  { id: 0, name: "Local", sub: "Single computer" },
-  { id: 1, name: "Machines", sub: "VMs & servers attached" },
-  { id: 2, name: "Remote", sub: "Phone, Sync & VMs" },
+  { id: 0, name: "Local", sub: "Your Computer" },
+  { id: 1, name: "Machines", sub: "VMs & servers" },
+  { id: 2, name: "Remote", sub: "Other workstations and Mobile" },
   { id: 3, name: "Enterprise", sub: "Teams & SSO", soon: true },
 ];
 
