@@ -89,11 +89,11 @@ onUnmounted(() => {
       </a>
 
       <div class="nav-links">
-        <a class="nav-link" href="#mission-control">Workspace</a>
-        <a class="nav-link" href="#trust-boundary">Safety</a>
+        <a class="nav-link" href="#workspace-tools">Workflow</a>
         <a class="nav-link" href="#subway-mode">Mobile</a>
-        <a class="nav-link" href="#providers">Hosting</a>
         <a class="nav-link" href="#quickstart">Self-Hosted</a>
+        <a class="nav-link" href="#trust-boundary">Security</a>
+        <a class="nav-link" href="#open-source">Open Source</a>
       </div>
 
       <div class="nav-actions">
@@ -159,12 +159,13 @@ onUnmounted(() => {
 
     <div v-if="mobileMenuOpen" id="nav-mobile-drawer" class="nav-mobile-drawer">
       <a class="nav-mobile-link" href="#mission-control" @click="closeMobileMenu">Workspace</a>
-      <a class="nav-mobile-link" href="#trust-boundary" @click="closeMobileMenu">Safety</a>
       <a class="nav-mobile-link" href="#workspace-tools" @click="closeMobileMenu">Spec Notepad</a>
-      <a class="nav-mobile-link" href="#tmux" @click="closeMobileMenu">Tmux</a>
+      <a class="nav-mobile-link" href="#tmux" @click="closeMobileMenu">tmux</a>
       <a class="nav-mobile-link" href="#subway-mode" @click="closeMobileMenu">Mobile</a>
-      <a class="nav-mobile-link" href="#providers" @click="closeMobileMenu">Hosting</a>
       <a class="nav-mobile-link" href="#quickstart" @click="closeMobileMenu">Self-Hosted</a>
+      <a class="nav-mobile-link" href="#providers" @click="closeMobileMenu">Platforms &amp; Agents</a>
+      <a class="nav-mobile-link" href="#trust-boundary" @click="closeMobileMenu">Security</a>
+      <a class="nav-mobile-link" href="#open-source" @click="closeMobileMenu">Open Source</a>
       <a class="nav-mobile-link" href="#faq" @click="closeMobileMenu">FAQ</a>
     </div>
   </nav>

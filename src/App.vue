@@ -109,15 +109,15 @@ onUnmounted(() => {
     <NavBar />
     <main id="top" class="main">
       <HeroSection />
-      <TrustBoundarySection />
       <WorkspaceToolsSection />
       <TmuxControlSection />
       <SubwayMobileSection />
-      <ProvidersGrid />
       <QuickstartSection />
+      <ProvidersGrid />
+      <TrustBoundarySection />
       <SecretsSyncSection />
-      <FaqSection />
       <OpenSourceSection />
+      <FaqSection />
       <CtaFooter />
     </main>
   </div>
