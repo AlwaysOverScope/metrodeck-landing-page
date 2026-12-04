@@ -189,37 +189,49 @@ const phoneStatus = computed(() => {
           </div>
 
           <!-- Interactive Train Signal Controls -->
-          <div class="train-controls train-controls--4">
+          <div class="train-controls train-controls--4" role="tablist" aria-label="Simulate subway signal">
             <button
               type="button"
-              class="mc-mini-btn mc-mini-btn--ghost"
+              role="tab"
+              :aria-selected="syncPhase === 'ready'"
+              class="train-ctrl-btn train-ctrl-btn--express"
               :class="{ 'is-selected': syncPhase === 'ready' }"
               @click="setPhase('ready')"
             >
+              <span class="train-ctrl-dot" aria-hidden="true"></span>
               Express
             </button>
             <button
               type="button"
-              class="mc-mini-btn mc-mini-btn--ghost"
+              role="tab"
+              :aria-selected="syncPhase === 'offline_queued'"
+              class="train-ctrl-btn train-ctrl-btn--tunnel"
               :class="{ 'is-selected': syncPhase === 'offline_queued' }"
               @click="setPhase('offline_queued')"
             >
+              <span class="train-ctrl-dot" aria-hidden="true"></span>
               Tunnel
             </button>
             <button
               type="button"
-              class="mc-mini-btn mc-mini-btn--ghost"
+              role="tab"
+              :aria-selected="syncPhase === 'ambiguous_retry'"
+              class="train-ctrl-btn train-ctrl-btn--choppy"
               :class="{ 'is-selected': syncPhase === 'ambiguous_retry' }"
               @click="setPhase('ambiguous_retry')"
             >
+              <span class="train-ctrl-dot" aria-hidden="true"></span>
               Choppy
             </button>
             <button
               type="button"
-              class="mc-mini-btn mc-mini-btn--ghost"
+              role="tab"
+              :aria-selected="syncPhase === 'verified_once'"
+              class="train-ctrl-btn train-ctrl-btn--station"
               :class="{ 'is-selected': syncPhase === 'verified_once' }"
               @click="setPhase('verified_once')"
             >
+              <span class="train-ctrl-dot" aria-hidden="true"></span>
               Station
             </button>
           </div>
