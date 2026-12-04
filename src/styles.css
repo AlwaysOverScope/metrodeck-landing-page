@@ -4809,18 +4809,36 @@ code {
 }
 
 .wt-check {
-  width: 14px;
-  height: 14px;
-  margin-top: 3px;
+  width: 15px;
+  height: 15px;
+  margin-top: 2.5px;
+  padding: 0;
   border-radius: 4px;
   border: 1.5px solid rgba(139, 125, 255, 0.55);
   background: rgba(139, 125, 255, 0.12);
+  color: #060608;
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
+  transition: background-color 0.18s, border-color 0.18s, transform 0.16s;
 }
 
-.wt-preview-li.is-replied .wt-check {
-  border-color: rgba(52, 211, 153, 0.72);
-  background: rgba(52, 211, 153, 0.18);
+.wt-check:hover {
+  border-color: rgba(139, 125, 255, 0.85);
+}
+
+.wt-check.is-checked,
+.wt-preview-li.is-checked .wt-check {
+  border-color: #34d399;
+  background: #34d399;
+  color: #060608;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+}
+
+.wt-preview-li.is-checked .wt-li-text {
+  color: var(--ae-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: rgba(52, 211, 153, 0.45);
 }
 
 /* Floating Glassmorphic Highlight-to-Agent Action Bar */

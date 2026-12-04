@@ -14,7 +14,7 @@ const PROJECTS = ref([
     branch: "feat/invoice-sync",
     color: "#8B7DFF",
     file: "Scratchpad.md",
-    note: `# Contract A — Q4 Sync Spec\n\n- Guard invoice.send with UUIDv7 idempotency ledger\n- Keep Stripe keys strictly in Bitwarden on host\n- Pause for 1-tap phone approval before sending $4,250`,
+    note: `# Contract A — Q4 Sync Spec\n\n- [ ] Guard invoice.send with UUIDv7 idempotency ledger\n- [ ] Keep Stripe keys strictly in Bitwarden on host\n- [ ] Pause for 1-tap phone approval before sending $4,250`,
   },
   {
     id: "homelab-ops",
@@ -22,7 +22,7 @@ const PROJECTS = ref([
     branch: "main",
     color: "#E57000",
     file: "Runbook.md",
-    note: `# Proxmox Cluster Runbook\n\n- Clone dev-vm-104 from Ubuntu Firecracker template\n- Monitor NUT UPS battery threshold (shutdown at 20%)\n- Route remote nodes over NetBird mesh only`,
+    note: `# Proxmox Cluster Runbook\n\n- [ ] Clone dev-vm-104 from Ubuntu Firecracker template\n- [ ] Monitor NUT UPS battery threshold (shutdown at 20%)\n- [ ] Route remote nodes over NetBird mesh only`,
   },
   {
     id: "side-saas",
@@ -30,7 +30,7 @@ const PROJECTS = ref([
     branch: "feat/mobile-offline",
     color: "#34D399",
     file: "Scratchpad.md",
-    note: `# Weekend Launch Checklist\n\n- Verify SQLite WAL outbox flush on choppy LTE\n- Run cargo test --workspace before tagging v0.2.0\n- Ship Windows installer first, queue macOS/Linux next`,
+    note: `# Weekend Launch Checklist\n\n- [ ] Verify SQLite WAL outbox flush on choppy LTE\n- [ ] Run cargo test --workspace before tagging v0.2.0\n- [ ] Ship Windows installer first, queue macOS/Linux next`,
   },
 ]);
 
@@ -63,14 +63,72 @@ const activeAgent = computed(
 
 const previewBlocks = computed(() => {
   const lines = (activeProject.value.note || "").split("\n");
-  return lines
-    .filter((l) => l.trim().length > 0)
-    .map((line) => {
-      if (line.startsWith("# ")) return { kind: "h", text: line.slice(2) };
-      if (line.startsWith("- ")) return { kind: "li", text: line.slice(2) };
-      return { kind: "p", text: line };
-    });
+  const blocks = [];
+  lines.forEach((line, lineIdx) => {
+    if (!line.trim().length) return;
+    if (line.startsWith("# ")) {
+      blocks.push({ kind: "h", text: line.slice(2), checked: false, lineIdx });
+    } else if (/^- \[[xX]\] /.test(line)) {
+      blocks.push({ kind: "li", text: line.slice(6), checked: true, lineIdx });
+    } else if (line.startsWith("- [ ] ")) {
+      blocks.push({ kind: "li", text: line.slice(6), checked: false, lineIdx });
+    } else if (line.startsWith("- ")) {
+      blocks.push({ kind: "li", text: line.slice(2), checked: false, lineIdx });
+    } else {
+      blocks.push({ kind: "p", text: line, checked: false, lineIdx });
+    }
+  });
+  return blocks;
 });
+
+function checkChecklistItem(projId, blockIdx, excerpt) {
+  const proj = PROJECTS.value.find((p) => p.id === projId);
+  if (!proj) return;
+  const lines = (proj.note || "").split("\n");
+  const nonEmptyLineIndices = [];
+  lines.forEach((l, i) => {
+    if (l.trim().length > 0) nonEmptyLineIndices.push(i);
+  });
+
+  let targetLineIdx =
+    blockIdx !== null && blockIdx !== undefined && nonEmptyLineIndices[blockIdx] !== undefined
+      ? nonEmptyLineIndices[blockIdx]
+      : -1;
+
+  if (targetLineIdx === -1 && excerpt) {
+    const lowExcerpt = excerpt.toLowerCase();
+    targetLineIdx = lines.findIndex(
+      (l) => l.startsWith("- ") && l.toLowerCase().includes(lowExcerpt)
+    );
+  }
+
+  if (targetLineIdx === -1) return;
+  const line = lines[targetLineIdx];
+  if (/^- \[[xX]\] /.test(line)) return;
+  if (line.startsWith("- [ ] ")) {
+    lines[targetLineIdx] = `- [x] ${line.slice(6)}`;
+  } else if (line.startsWith("- ")) {
+    lines[targetLineIdx] = `- [x] ${line.slice(2)}`;
+  } else {
+    return;
+  }
+  proj.note = lines.join("\n");
+}
+
+function toggleCheck(lineIdx) {
+  const proj = activeProject.value;
+  const lines = (proj.note || "").split("\n");
+  const line = lines[lineIdx];
+  if (!line) return;
+  if (/^- \[[xX]\] /.test(line)) {
+    lines[lineIdx] = `- [ ] ${line.slice(6)}`;
+  } else if (line.startsWith("- [ ] ")) {
+    lines[lineIdx] = `- [x] ${line.slice(6)}`;
+  } else if (line.startsWith("- ")) {
+    lines[lineIdx] = `- [x] ${line.slice(2)}`;
+  }
+  proj.note = lines.join("\n");
+}
 
 const activeDispatches = computed(
   () => dispatchesByProject.value[activeProjectId.value] || []
@@ -242,6 +300,7 @@ function dispatchSelection(agentId = activeAgentId.value) {
       target.status = "replied";
       target.reply = buildSimulatedReply(excerpt, agent, proj, extraNote);
     }
+    checkChecklistItem(projId, blockIdx, excerpt);
   }, 1150);
   activeTimers.add(timer);
 }
@@ -423,10 +482,28 @@ onBeforeUnmount(() => {
                     'is-selected': selectedBlockIdx === idx && !isCustomSelection,
                     'is-chewing': blockDispatchStatus(idx) === 'chewing',
                     'is-replied': blockDispatchStatus(idx) === 'replied',
+                    'is-checked': block.checked,
                   }"
                   @click="selectBlock(idx, block)"
                 >
-                  <span class="wt-check" aria-hidden="true"></span>
+                  <button
+                    type="button"
+                    class="wt-check"
+                    :class="{ 'is-checked': block.checked }"
+                    :aria-pressed="block.checked"
+                    :aria-label="block.checked ? 'Uncheck item' : 'Check item'"
+                    @click.stop="toggleCheck(block.lineIdx)"
+                  >
+                    <svg v-if="block.checked" viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true">
+                      <path
+                        d="M2.2 6.3 4.8 8.9 9.8 3.2"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
                   <span class="wt-li-text">
                     <mark v-if="selectedBlockIdx === idx && !isCustomSelection" class="wt-mark">{{ block.text }}</mark>
                     <template v-else>{{ block.text }}</template>
