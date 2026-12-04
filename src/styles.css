@@ -3759,7 +3759,7 @@ code {
 
 .infra-datasync-port {
   position: absolute;
-  right: -5px;
+  right: -6px;
   top: 50%;
   transform: translateY(-50%);
   width: 10px;
@@ -3786,7 +3786,7 @@ code {
 
 .infra-mobile-left-port {
   position: absolute;
-  left: -5px;
+  left: -6px;
   top: 50%;
   transform: translateY(-50%);
   width: 10px;
@@ -3956,7 +3956,7 @@ code {
 
 .infra-port-dot {
   position: absolute;
-  right: -21px;
+  right: -6px;
   top: 50%;
   transform: translateY(-50%);
   width: 10px;
@@ -4250,7 +4250,7 @@ code {
 
 .infra-mobile-right-port {
   position: absolute;
-  right: -5px;
+  right: -6px;
   top: 50%;
   transform: translateY(-50%);
   width: 10px;

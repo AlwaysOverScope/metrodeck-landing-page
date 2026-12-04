@@ -191,6 +191,11 @@ function mobileCurve(baseY) {
         <div class="infra-left-stack">
           <div class="infra-host-box" :class="{ 'is-dimmed': mobileAdded }">
             <span v-if="mobileAdded" class="infra-host-left-port" aria-hidden="true"></span>
+            <span
+              class="infra-port-dot"
+              :class="{ 'is-active': connectedCount > 0 && !mobileAdded }"
+              aria-hidden="true"
+            ></span>
 
             <div class="infra-node infra-node--ui">
               <div class="infra-node-main">
@@ -220,11 +225,6 @@ function mobileCurve(baseY) {
                   <span class="mono">127.0.0.1:8420 · SQLite</span>
                 </div>
               </div>
-              <span
-                class="infra-port-dot"
-                :class="{ 'is-active': connectedCount > 0 && !mobileAdded }"
-                aria-hidden="true"
-              ></span>
             </div>
 
             <div class="infra-internal-link" aria-hidden="true">
