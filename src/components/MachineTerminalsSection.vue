@@ -10,12 +10,12 @@ const MACHINES = [
     accent: "#E57000",
     quickCmds: ["qm list", "neofetch", "tree", "ls -la", "help"],
     initialLines: [
-      { kind: "cmd", prompt: "sorrer@homelab:~$", text: "qm list" },
+      { kind: "cmd", prompt: "dev@homelab:~$", text: "qm list" },
       { kind: "out", text: "VMID  NAME         STATUS    MEM" },
       { kind: "ok", text: " 101  agent-sb-41  running   8G" },
       { kind: "ok", text: " 102  agent-sb-42  running   8G" },
       { kind: "out", text: " 103  postgres     running   4G" },
-      { kind: "cmd", prompt: "sorrer@homelab:~$", text: "uptime -p" },
+      { kind: "cmd", prompt: "dev@homelab:~$", text: "uptime -p" },
       { kind: "out", text: "up 47 days, 6 hours · load 0.42" },
     ],
   },
@@ -41,11 +41,11 @@ const MACHINES = [
     accent: "#34D399",
     quickCmds: ["git status", "cargo test", "neofetch", "tree", "help"],
     initialLines: [
-      { kind: "cmd", prompt: "sorrer@workstation:~/contract-a$", text: "git status -sb" },
+      { kind: "cmd", prompt: "dev@workstation:~/contract-a$", text: "git status -sb" },
       { kind: "ok", text: "## feat/invoice-sync...origin/feat/invoice-sync" },
       { kind: "out", text: " M crates/billing/src/invoice.rs" },
       { kind: "sky", text: " ?? drafts/invoice-1042.json" },
-      { kind: "cmd", prompt: "sorrer@workstation:~/contract-a$", text: "cargo test -p billing --quiet" },
+      { kind: "cmd", prompt: "dev@workstation:~/contract-a$", text: "cargo test -p billing --quiet" },
       { kind: "ok", text: "test result: ok. 42 passed; 0 failed; finished in 0.41s" },
     ],
   },
@@ -280,7 +280,7 @@ function focusTerm() {
               </span>
               <div>
                 <strong>Persistent shells over your private VPN</strong>
-                <p>Connect securely over Tailscale, NetBird, or WireGuard &mdash; shells stay alive even if your laptop sleeps.</p>
+                <p>Connect securely over Tailscale, NetBird, or WireGuard &mdash; remote VM shells stay alive even when your laptop sleeps.</p>
               </div>
             </div>
 

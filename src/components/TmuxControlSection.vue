@@ -158,8 +158,8 @@ onBeforeUnmount(() => {
         <!-- Left Column: Why tmux matters -->
         <div class="tmux-copy-col">
           <p class="tmux-lead">
-            Every agent runs in a real <code class="tmux-code mono">tmux</code> session &mdash; so your work keeps
-            running even when you close the app, and you can jump straight into the CLI whenever an agent needs a hand.
+            Every agent runs in a real <code class="tmux-code mono">tmux</code> session &mdash; so you get clean chat
+            day-to-day, while still being able to jump straight into the CLI whenever an agent needs a hand.
           </p>
 
           <div class="tmux-points">
@@ -186,8 +186,8 @@ onBeforeUnmount(() => {
                 </svg>
               </span>
               <div>
-                <strong>Sessions outlive everything</strong>
-                <p>Close the desktop app, restart the daemon, or lose Wi-Fi on the train &mdash; your detached tmux sessions keep running untouched.</p>
+                <strong>Sessions outlive the UI</strong>
+                <p>Close the desktop window, restart the daemon, or reconnect from your phone &mdash; detached tmux sessions keep running on your host (and 24/7 when hosted on a remote VM).</p>
               </div>
             </div>
 

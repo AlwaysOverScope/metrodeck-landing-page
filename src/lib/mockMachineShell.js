@@ -6,9 +6,9 @@
 function createMachineFs(machineId) {
   if (machineId === "homelab") {
     return {
-      homeDir: "/home/sorrer",
-      startCwd: "/home/sorrer",
-      user: "sorrer",
+      homeDir: "/home/dev",
+      startCwd: "/home/dev",
+      user: "dev",
       host: "homelab",
       osName: "Proxmox VE 8.3 (Debian 12)",
       kernel: "Linux homelab 6.8.12-pve #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
@@ -26,7 +26,7 @@ function createMachineFs(machineId) {
           home: {
             type: "dir",
             children: {
-              sorrer: {
+              dev: {
                 type: "dir",
                 children: {
                   "README.md": {
@@ -163,9 +163,9 @@ function createMachineFs(machineId) {
 
   // workstation (Local)
   return {
-    homeDir: "/home/sorrer",
-    startCwd: "/home/sorrer/contract-a",
-    user: "sorrer",
+    homeDir: "/home/dev",
+    startCwd: "/home/dev/contract-a",
+    user: "dev",
     host: "workstation",
     osName: "MetroDeck Workstation (Linux)",
     kernel: "Linux workstation 6.11.4 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
@@ -182,7 +182,7 @@ function createMachineFs(machineId) {
         home: {
           type: "dir",
           children: {
-            sorrer: {
+            dev: {
               type: "dir",
               children: {
                 "contract-a": {
