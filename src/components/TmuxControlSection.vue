@@ -118,18 +118,18 @@ const viewMode = ref("cli"); // "cli" | "chat"
             <div v-if="viewMode === 'chat'" key="chat" class="tmux-chat-view">
               <div class="tmux-chat-messages">
                 <div class="tmux-chat-user">
-                  Guard invoice.send against duplicate retries on dropped connections.
+                  Prevent duplicate invoices if a request retries.
                 </div>
 
                 <div class="tmux-chat-agent">
                   <div class="tmux-chat-worklog mono">
                     <span class="tmux-worklog-dot" aria-hidden="true"></span>
                     <span>Worked &middot; 2 tool calls</span>
-                    <span class="tmux-worklog-meta">invoice.rs &middot; cargo test</span>
+                    <span class="tmux-worklog-meta">invoice.rs &middot; tests</span>
                   </div>
                   <p>
-                    Added a UUIDv7 SQLite ledger check in <code class="tmux-inline-path mono">crates/billing/src/invoice.rs</code>
-                    so retried approvals never double-execute. All 4 billing tests pass.
+                    Added a retry guard in <code class="tmux-inline-path mono">invoice.rs</code> so dropped
+                    connections never send the same invoice twice. All 4 billing tests pass.
                   </p>
                 </div>
               </div>
@@ -153,26 +153,26 @@ const viewMode = ref("cli"); // "cli" | "chat"
               </div>
 
               <div class="cc-user-line">
-                <span class="cc-gt">&gt;</span> Guard invoice.send against duplicate retries on dropped connections.
+                <span class="cc-gt">&gt;</span> Prevent duplicate invoices if a request retries.
               </div>
 
               <div class="cc-tool-block">
                 <div class="cc-tool-row">
                   <span class="cc-bullet">●</span>
-                  <strong>Update</strong>(crates/billing/src/invoice.rs)
+                  <strong>Update</strong>(invoice.rs)
                 </div>
-                <div class="cc-tree">⎿  Added UUIDv7 ledger guard (+14 -2)</div>
+                <div class="cc-tree">⎿  Added retry guard (+14 -2)</div>
 
                 <div class="cc-tool-row">
                   <span class="cc-bullet">●</span>
-                  <strong>Bash</strong>(cargo test -p billing)
+                  <strong>Bash</strong>(cargo test)
                 </div>
-                <div class="cc-tree cc-tree--ok">⎿  ok &middot; 4 passed; 0 failed (0.42s)</div>
+                <div class="cc-tree cc-tree--ok">⎿  4 passed (0.42s)</div>
               </div>
 
               <div class="cc-reply">
                 <span class="cc-bullet cc-bullet--reply">●</span>
-                <span>Added a UUIDv7 SQLite ledger check in invoice.rs &mdash; all 4 billing tests pass.</span>
+                <span>Added a retry guard in invoice.rs &mdash; all 4 billing tests pass.</span>
               </div>
 
               <div class="cc-prompt-box">
