@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import TelemetryGridCanvas from "./components/TelemetryGridCanvas.vue";
 import NavBar from "./components/NavBar.vue";
 import HeroSection from "./components/HeroSection.vue";
@@ -15,6 +15,69 @@ import OpenSourceSection from "./components/OpenSourceSection.vue";
 import ComingSoonSection from "./components/ComingSoonSection.vue";
 import FaqSection from "./components/FaqSection.vue";
 import CtaFooter from "./components/CtaFooter.vue";
+import LegalDocumentView from "./components/LegalDocumentView.vue";
+import { PRIVACY_POLICY, TERMS_OF_SERVICE } from "./data/legal.js";
+
+const props = defineProps({
+  initialPath: {
+    type: String,
+    default: "",
+  },
+});
+
+function normalizePath(raw) {
+  const clean = (raw || "/").split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+  if (clean === "/privacy" || clean === "/privacy-policy") return "/privacy";
+  if (clean === "/terms" || clean === "/terms-of-service" || clean === "/tos") return "/terms";
+  return "/";
+}
+
+const currentPath = ref(
+  normalizePath(
+    props.initialPath || (typeof window !== "undefined" ? window.location.pathname : "/")
+  )
+);
+
+const legalDocType = computed(() => {
+  if (currentPath.value === "/privacy") return "privacy";
+  if (currentPath.value === "/terms") return "terms";
+  return null;
+});
+
+function syncDocumentTitle() {
+  if (typeof document === "undefined") return;
+  if (legalDocType.value === "privacy") {
+    document.title = PRIVACY_POLICY.metaTitle;
+  } else if (legalDocType.value === "terms") {
+    document.title = TERMS_OF_SERVICE.metaTitle;
+  } else {
+    document.title = "MetroDeck | Self-Hosted Control Plane for AI Agents & Homelabs";
+  }
+}
+
+function navigateTo(targetPath) {
+  const next = normalizePath(targetPath);
+  if (typeof window !== "undefined" && window.location.pathname !== next) {
+    window.history.pushState({}, "", next);
+  }
+  currentPath.value = next;
+  syncDocumentTitle();
+  if (typeof window !== "undefined") {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  if (next === "/") {
+    nextTick(() => resetBaseCacheAndSnap());
+  }
+}
+
+function handlePopState() {
+  if (typeof window === "undefined") return;
+  currentPath.value = normalizePath(window.location.pathname);
+  syncDocumentTitle();
+  if (currentPath.value === "/") {
+    nextTick(() => resetBaseCacheAndSnap());
+  }
+}
 
 const CELL = 48;
 let ro = null;
@@ -82,6 +145,8 @@ function scheduleSnap(delay = 80) {
 }
 
 onMounted(() => {
+  syncDocumentTitle();
+  window.addEventListener("popstate", handlePopState);
   snapSectionsToGrid();
   window.addEventListener("resize", resetBaseCacheAndSnap, { passive: true });
   if (document.fonts?.ready) {
@@ -99,6 +164,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener("popstate", handlePopState);
   window.removeEventListener("resize", resetBaseCacheAndSnap);
   if (ro) ro.disconnect();
   if (timerId) clearTimeout(timerId);
@@ -110,19 +176,25 @@ onUnmounted(() => {
     <TelemetryGridCanvas />
     <NavBar />
     <main id="top" class="main">
-      <HeroSection />
-      <WorkspaceToolsSection />
-      <TmuxControlSection />
-      <MachineTerminalsSection />
-      <SubwayMobileSection />
-      <QuickstartSection />
-      <ProvidersGrid />
-      <TrustBoundarySection />
-      <SecretsSyncSection />
-      <OpenSourceSection />
-      <ComingSoonSection />
-      <FaqSection />
-      <CtaFooter />
+      <template v-if="legalDocType">
+        <LegalDocumentView :doc-type="legalDocType" @navigate="navigateTo" />
+        <CtaFooter :hide-cta="true" @navigate="navigateTo" />
+      </template>
+      <template v-else>
+        <HeroSection />
+        <WorkspaceToolsSection />
+        <TmuxControlSection />
+        <MachineTerminalsSection />
+        <SubwayMobileSection />
+        <QuickstartSection />
+        <ProvidersGrid />
+        <TrustBoundarySection />
+        <SecretsSyncSection />
+        <OpenSourceSection />
+        <ComingSoonSection />
+        <FaqSection />
+        <CtaFooter @navigate="navigateTo" />
+      </template>
     </main>
   </div>
 </template>

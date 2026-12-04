@@ -12,7 +12,7 @@ const rawSiteUrl =
   process.env.SITE_URL ||
   process.env.VITE_SITE_URL ||
   process.env.CF_PAGES_URL ||
-  "https://metrodeck.dev";
+  "https://metrodeck.app";
 const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
 function buildJsonLd(url, faqItems) {
@@ -48,8 +48,11 @@ function buildJsonLd(url, faqItems) {
       codeRepository: "https://github.com/AlwaysOverScope/metrodeck",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux, macOS, Windows, Android, Web",
-      softwareVersion: "0.1.0",
-      license: "https://opensource.org/license/mit",
+      softwareVersion: "0.2.0",
+      license: [
+        "https://opensource.org/license/mit",
+        "https://opensource.org/license/apache-2-0",
+      ],
       isAccessibleForFree: true,
       offers: {
         "@type": "Offer",
@@ -87,18 +90,69 @@ function buildJsonLd(url, faqItems) {
 async function run() {
   const entryPath = pathToFileURL(path.join(ssrDir, "entry-server.js")).href;
   const { render } = await import(entryPath);
-  const { html: appHtml, faqItems } = await render();
+  const { html: homeHtml, faqItems, legalDocs } = await render("/");
 
   const indexPath = path.join(distDir, "index.html");
-  let template = fs.readFileSync(indexPath, "utf-8");
+  const rawTemplate = fs.readFileSync(indexPath, "utf-8");
 
   const jsonLdScript = `<script type="application/ld+json">${buildJsonLd(siteUrl, faqItems)}</script>`;
-  template = template
-    .replace("<!--app-html-->", appHtml)
+  const homePage = rawTemplate
+    .replace("<!--app-html-->", homeHtml)
     .replace("<!--json-ld-->", jsonLdScript)
     .replaceAll("__SITE_URL__", siteUrl);
 
-  fs.writeFileSync(indexPath, template, "utf-8");
+  fs.writeFileSync(indexPath, homePage, "utf-8");
+
+  // Statically prerender standalone HTML pages for /privacy and /terms so Google OAuth
+  // verification crawlers and search engines receive full semantic HTML with HTTP 200 OK.
+  for (const [routePath, meta] of Object.entries(legalDocs || {})) {
+    const { html: routeHtml } = await render(routePath);
+    const canonical = `${siteUrl}${routePath}`;
+    const routeJsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: meta.title,
+      url: canonical,
+      description: meta.metaDescription,
+      dateModified: new Date().toISOString().slice(0, 10),
+      publisher: {
+        "@type": "Organization",
+        name: "AlwaysOverScope",
+        url: `${siteUrl}/`,
+      },
+    });
+    const escapeAttr = (s) =>
+      String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    let routePage = rawTemplate
+      .replace("<!--app-html-->", routeHtml)
+      .replace("<!--json-ld-->", `<script type="application/ld+json">${routeJsonLd}</script>`)
+      .replaceAll("__SITE_URL__", siteUrl)
+      .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.metaTitle)}</title>`)
+      .replace(
+        /<meta name="description" content="[^"]*">/,
+        `<meta name="description" content="${escapeAttr(meta.metaDescription)}">`
+      )
+      .replace(
+        /<link rel="canonical" href="[^"]*">/,
+        `<link rel="canonical" href="${escapeAttr(canonical)}">`
+      )
+      .replace(
+        /<meta property="og:url" content="[^"]*">/,
+        `<meta property="og:url" content="${escapeAttr(canonical)}">`
+      )
+      .replace(
+        /<meta property="og:title" content="[^"]*">/,
+        `<meta property="og:title" content="${escapeAttr(meta.metaTitle)}">`
+      )
+      .replace(
+        /<meta property="og:description" content="[^"]*">/,
+        `<meta property="og:description" content="${escapeAttr(meta.metaDescription)}">`
+      );
+
+    const outDir = path.join(distDir, routePath.replace(/^\/+/, ""));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "index.html"), routePage, "utf-8");
+  }
 
   // Resolve __SITE_URL__ and __BUILD_DATE__ across static SEO/AEO assets in dist/
   const buildDate = new Date().toISOString().slice(0, 10);
@@ -115,7 +169,9 @@ async function run() {
 
   // Clean temporary SSR bundle so dist/ contains pure Cloudflare Pages output
   fs.rmSync(ssrDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 120 });
-  console.log(`Prerendered MetroDeck static HTML + SEO/AEO assets for ${siteUrl}`);
+  console.log(
+    `Prerendered MetroDeck static HTML (/, /privacy, /terms) + SEO/AEO assets for ${siteUrl}`
+  );
 }
 
 run().catch((err) => {

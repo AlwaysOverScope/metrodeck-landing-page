@@ -2,11 +2,25 @@
 import MetroDeckLogo from "./MetroDeckLogo.vue";
 import { useReleaseDownload } from "../composables/useReleaseDownload.js";
 
+defineProps({
+  hideCta: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(["navigate"]);
+
 const { label, href, assetName, releaseTag, isDirectDownload } = useReleaseDownload();
+
+function handleLegalNav(event, path) {
+  event.preventDefault();
+  emit("navigate", path);
+}
 </script>
 
 <template>
-  <section class="cta-section">
+  <section v-if="!hideCta" class="cta-section">
     <div class="container">
       <h2 class="display cta-title">Own your agents. Own your homelab.</h2>
       <div class="cta-actions">
@@ -45,12 +59,14 @@ const { label, href, assetName, releaseTag, isDirectDownload } = useReleaseDownl
       </div>
 
       <div class="footer-links">
-        <a href="#mission-control">Workspace</a>
-        <a href="#trust-boundary">Safety</a>
-        <a href="#subway-mode">Offline</a>
-        <a href="#providers">Hosting</a>
-        <a href="#quickstart">Quickstart</a>
-        <a href="#faq">FAQ</a>
+        <a href="/#mission-control">Workspace</a>
+        <a href="/#trust-boundary">Safety</a>
+        <a href="/#subway-mode">Offline</a>
+        <a href="/#providers">Hosting</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/privacy" @click="handleLegalNav($event, '/privacy')">Privacy Policy</a>
+        <a href="/terms" @click="handleLegalNav($event, '/terms')">Terms of Service</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://github.com/AlwaysOverScope/metrodeck" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
