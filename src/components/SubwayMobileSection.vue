@@ -56,10 +56,10 @@ onUnmounted(() => {
 });
 
 const signalLabel = computed(() => {
-  if (syncPhase.value === "offline_queued") return "TUNNEL · DEAD ZONE";
-  if (syncPhase.value === "ambiguous_retry") return "CHOPPY · RETRYING";
-  if (syncPhase.value === "verified_once") return "STATION · FULL SIGNAL";
-  return "EXPRESS · LIVE SIGNAL";
+  if (syncPhase.value === "offline_queued") return "TUNNEL";
+  if (syncPhase.value === "ambiguous_retry") return "CHOPPY";
+  if (syncPhase.value === "verified_once") return "STATION";
+  return "LIVE SIGNAL";
 });
 
 const phoneStatus = computed(() => {
@@ -77,7 +77,7 @@ const phoneStatus = computed(() => {
       pillCls: "pill--voice",
       pill: "Retrying",
       title: "Safe retry",
-      sub: "UUIDv7 · no duplicates",
+      sub: "No duplicate sends",
       dotCls: "is-voice",
     };
   }
@@ -117,7 +117,7 @@ const phoneStatus = computed(() => {
         >
           <!-- Tunnel Ceiling Telemetry -->
           <div class="ascii-tunnel-bar mono" aria-hidden="true">
-            <span class="ascii-tunnel-tag">NYC SUBWAY · M LINE</span>
+            <span class="ascii-tunnel-tag">M LINE</span>
             <span class="ascii-signal">{{ signalLabel }}</span>
           </div>
 
@@ -126,14 +126,14 @@ const phoneStatus = computed(() => {
             <div class="ascii-headlight-beam" aria-hidden="true"></div>
 
             <pre class="ascii-art ascii-art--roof" aria-hidden="true">                  .-------------.         .-------------.
-             .____|  <span class="ascii-dim">[AC UNIT]</span>  |_________|  <span class="ascii-dim">[AC UNIT]</span>  |_____.
-           ./  <span class="ascii-badge">(M)</span>  METRODECK EXPRESS   ·   NYC SUBWAY LINE   |
+             .____|  <span class="ascii-dim">=========</span>  |_________|  <span class="ascii-dim">=========</span>  |_____.
+           ./  <span class="ascii-badge">(M)</span>  METRODECK                                 |
          ./   .------.========================================|</pre>
 
             <!-- Cabin Row: Angled Front Cab (22ch) + Clean Status Phone Window (32ch) + Rear Door (9ch) -->
             <div class="ascii-train-body">
               <pre class="ascii-cab" aria-hidden="true">        /   /|      ||
-       /   / | <span class="ascii-dim">CAB</span>  ||
+       /   / |      ||
       |<span class="ascii-headlight">(O)</span>|  |      ||
       |<span class="ascii-stripe">===</span>|  |______||
       |   |  |      ||
