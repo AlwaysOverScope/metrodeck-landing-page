@@ -48,10 +48,10 @@ const SESSIONS = ref([
         calls: [
           { name: "write_file", summary: "drafts/invoice-1042.json ($4,250.00)" },
           { name: "run_command", summary: "cargo test → 42 passed (0.38s)" },
-          { name: "policy_gate", summary: "invoice.send → paused for host approval" },
+          { name: "policy_gate", summary: "invoice.send (Custom Extension) → paused for host approval" },
         ],
         text: "Created drafts/invoice-1042.json for $4,250.00 and verified all 42 billing tests pass. Sending requires host approval.",
-        policyNote: "invoice.send is host-only — waiting in Inbox",
+        policyNote: "Custom Extension · invoice.send is host-only — waiting in Inbox",
         actionTab: "approvals",
         actionLabel: "Review in Inbox",
       },
@@ -861,14 +861,17 @@ function onVmKeydown(e) {
               <div class="md-pane-toolbar">
                 <div class="md-pane-title">
                   <strong>Host Approvals</strong>
-                  <span class="md-egress-tag mono">2-phase · host-only execution</span>
+                  <span class="md-egress-tag mono">Custom extensions · host-only execution</span>
                 </div>
               </div>
 
               <div class="md-approval-card" :class="{ 'is-done': invoiceState === 'fulfilled' }">
                 <div class="md-approval-head">
                   <div>
-                    <div class="md-approval-kicker mono">invoice.send · requested by Antigravity (sb-41)</div>
+                    <div class="md-approval-kicker-row">
+                      <span class="md-ext-badge mono">Custom Extension</span>
+                      <span class="md-approval-kicker mono">invoice.send · requested by Antigravity (sb-41)</span>
+                    </div>
                     <strong>Send Invoice #1042 to XYZ Corp</strong>
                   </div>
                   <span

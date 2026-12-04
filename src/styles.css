@@ -1308,10 +1308,31 @@ code {
   color: var(--ae-text-primary);
 }
 
+.md-approval-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.md-ext-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a99eff;
+  background: rgba(139, 125, 255, 0.14);
+  border: 1px solid rgba(139, 125, 255, 0.34);
+}
+
 .md-approval-kicker {
   font-size: 10.5px;
   color: var(--ae-text-muted);
-  margin-bottom: 3px;
 }
 
 .md-approval-table {
@@ -3755,6 +3776,31 @@ code {
 .infra-role-text {
   font-size: 10.5px;
   color: var(--ae-text-muted);
+}
+
+.infra-vm-agents-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--ae-text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ae-border-subtle);
+  border-radius: 999px;
+  padding: 2px 8px 2px 6px;
+}
+
+.infra-agent-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.infra-agent-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  display: inline-block;
 }
 
 .infra-datasync-port {

@@ -402,8 +402,8 @@ onBeforeUnmount(() => {
                 </svg>
               </span>
               <div>
-                <strong>Drop-in custom tools</strong>
-                <p>Register your own host scripts, APIs, or CLIs via simple manifests &mdash; gated by the same approval engine.</p>
+                <strong>Drop-in custom extensions</strong>
+                <p>Register your own host scripts, APIs, or CLIs as Custom Extensions &mdash; gated by the same approval engine.</p>
               </div>
             </div>
           </div>

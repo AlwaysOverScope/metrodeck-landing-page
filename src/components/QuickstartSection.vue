@@ -24,7 +24,7 @@ const remoteVms = ref([
     id: "render-farm",
     name: "Render Farm",
     connType: "Cloud VM",
-    role: "Burst compute",
+    role: "Cloud agents",
     brand: "cloud",
     color: "#58B4FF",
     connected: true,
@@ -34,7 +34,7 @@ const remoteVms = ref([
     id: "homelab",
     name: "Homelab",
     connType: "Proxmox VM",
-    role: "Isolated agents",
+    role: "Sandboxed agents",
     brand: "proxmox",
     color: "#E57000",
     connected: true,
@@ -44,7 +44,7 @@ const remoteVms = ref([
     id: "second-machine",
     name: "Second Machine",
     connType: "Bare Metal",
-    role: "Extra agents",
+    role: "Remote agents",
     brand: "machine",
     color: "#34D399",
     connected: false,
@@ -276,7 +276,7 @@ function mobileCurve(baseY) {
                     <span class="mono">Mobile App</span>
                   </div>
                 </div>
-                <span class="infra-tag mono">UI</span>
+                <span class="infra-tag mono">App</span>
               </div>
             </div>
           </template>
@@ -369,7 +369,14 @@ function mobileCurve(baseY) {
                   <span class="infra-type-badge" :style="{ '--badge-dot': vm.color }">
                     <i></i>{{ vm.connType }}
                   </span>
-                  <span class="infra-role-text">{{ vm.role }}</span>
+                  <span class="infra-vm-agents-pill">
+                    <span class="infra-agent-dots" aria-hidden="true">
+                      <i style="background:#E07A57"></i>
+                      <i style="background:#10A37F"></i>
+                      <i style="background:#58B4FF"></i>
+                    </span>
+                    {{ vm.role }}
+                  </span>
                 </div>
               </div>
             </button>
