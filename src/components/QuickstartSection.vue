@@ -6,7 +6,7 @@ const TIERS = [
   { id: 0, badge: "Tier 0", name: "Local only", sub: "Single computer" },
   { id: 1, badge: "Tier 1", name: "VMs attached", sub: "Remote machines" },
   { id: 2, badge: "Tier 2", name: "VMs + Mobile", sub: "Data Sync & phone" },
-  { id: 3, badge: "Tier 3", name: "Enterprise", sub: "Coming soon", soon: true },
+  { id: 3, badge: "Tier 3", name: "Enterprise", sub: "Teams & SSO", soon: true },
 ];
 
 const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
           <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Tier 3 Enterprise Solution">
             <div class="infra-ent-head">
               <div>
-                <span class="infra-ent-kicker mono">TIER 3 &middot; COMING SOON</span>
+                <span class="infra-ent-kicker mono">TIER 3</span>
                 <h3>Enterprise Solution</h3>
                 <p>
                   Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
@@ -410,6 +410,7 @@ onBeforeUnmount(() => {
               vector-effect="non-scaling-stroke"
             />
           </svg>
+          <span class="infra-mobile-connector infra-mobile-connector--sync mono">E2EE Sync</span>
         </div>
 
         <!-- Center-Left Stack: Your Computer (top) + Your Phone (bottom in Tier 2) -->
@@ -530,7 +531,7 @@ onBeforeUnmount(() => {
               class="infra-bridge-pill mono"
               :class="{ 'infra-bridge-pill--sync': mobileAdded }"
             >
-              {{ connectedCount }} linked
+              <span class="infra-pill-prefix">VPN · </span>{{ connectedCount }} linked
             </span>
           </Transition>
         </div>
