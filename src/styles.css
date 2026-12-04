@@ -1577,6 +1577,138 @@ code {
   border-top: 0;
 }
 
+/* Authentic T3 Composer Box (1:1 with MetroDeck WorkView) */
+.t3-composer-shell {
+  padding: 6px 16px 14px;
+  background: var(--ae-bg-canvas);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.t3-composer-shell .md-quick-chips {
+  padding: 0;
+}
+
+.t3-composer-box {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--ae-bg-surface);
+  border: 1px solid var(--ae-border-default);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.t3-composer-box:focus-within {
+  border-color: var(--ae-border-strong);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(139, 125, 255, 0.22);
+}
+
+.t3-composer-textarea {
+  width: 100%;
+  min-height: 40px;
+  max-height: 110px;
+  padding: 11px 14px 4px;
+  border: none;
+  background: transparent;
+  color: var(--ae-text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.t3-composer-textarea::placeholder {
+  color: var(--ae-text-muted);
+}
+
+.t3-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px 8px;
+}
+
+.t3-composer-bar__left,
+.t3-composer-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.t3-dock-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ae-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.t3-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ae-text-primary);
+}
+
+.t3-hotkey-pill {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--ae-text-muted);
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.t3-hotkey-kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--ae-bg-canvas);
+  border: 1px solid var(--ae-border-subtle);
+  color: var(--ae-text-secondary);
+  font-size: 10px;
+}
+
+.t3-send-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ae-accent-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.12s ease, transform 0.1s ease, background-color 0.14s ease;
+}
+
+.t3-send-btn--queue {
+  background: #f5bf42;
+  color: #101218;
+}
+
+.t3-send-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.t3-send-btn:disabled {
+  background: var(--ae-bg-elevated);
+  color: var(--ae-text-muted);
+  cursor: default;
+}
+
 .md-files-split {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;

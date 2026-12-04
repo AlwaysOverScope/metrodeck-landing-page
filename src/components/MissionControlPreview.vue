@@ -285,6 +285,13 @@ function replyFor(text) {
 
 let msgSeq = 10;
 
+function onDemoComposerKeydown(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendPrompt();
+  }
+}
+
 function sendPrompt(customText) {
   const text = (typeof customText === "string" ? customText : promptInput.value).trim();
   if (!text) return;
@@ -745,22 +752,84 @@ function onVmKeydown(e) {
                   </div>
                 </div>
 
-                <div class="md-composer-wrap">
+                <div class="t3-composer-shell">
                   <div class="md-quick-chips">
                     <button type="button" class="md-quick-chip" @click="sendPrompt('Run cargo test')">Run tests</button>
                     <button type="button" class="md-quick-chip" @click="sendPrompt('Try curl https://example.com')">Try curl</button>
                     <button type="button" class="md-quick-chip" @click="sendPrompt('Inspect diff')">Inspect diff</button>
                   </div>
 
-                  <form class="md-composer" @submit.prevent="sendPrompt()">
-                    <input
+                  <form class="t3-composer-box" @submit.prevent="sendPrompt()">
+                    <textarea
                       v-model="promptInput"
-                      type="text"
-                      :placeholder="`Message ${activeSession.name} in Contract A...`"
-                    />
-                    <button type="submit" class="mc-mini-btn mc-mini-btn--primary">
-                      {{ syncOffline ? "Queue" : "Send" }}
-                    </button>
+                      rows="1"
+                      class="t3-composer-textarea"
+                      :placeholder="`Message ${activeSession.name}…`"
+                      aria-label="Message"
+                      @keydown="onDemoComposerKeydown"
+                    ></textarea>
+
+                    <div class="t3-composer-bar">
+                      <div class="t3-composer-bar__left">
+                        <button
+                          type="button"
+                          class="t3-dock-btn"
+                          title="Attach image (Ctrl+V or drag & drop in desktop app)"
+                          aria-label="Attach image"
+                          @click="pushToast('Image paste & drag-drop supported in MetroDeck app', 'sky')"
+                        >
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                            <rect x="2" y="2.6" width="12" height="10.8" rx="2" stroke="currentColor" stroke-width="1.35" />
+                            <circle cx="5.6" cy="6.1" r="1.1" fill="currentColor" />
+                            <path d="M2.6 11.4l3.1-3 2.3 2.2 1.9-1.8 3.5 3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="t3-dock-btn"
+                          title="Local Whisper push-to-talk voice input"
+                          aria-label="Voice input"
+                          @click="pushToast('Local Whisper push-to-talk built into desktop & mobile app', 'sky')"
+                        >
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                            <rect x="5.75" y="2" width="4.5" height="7.5" rx="2.25" stroke="currentColor" stroke-width="1.4" />
+                            <path
+                              d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2"
+                              stroke="currentColor"
+                              stroke-width="1.4"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        </button>
+
+                        <span class="t3-hotkey-pill mono">
+                          <span>Hold</span>
+                          <span class="t3-hotkey-kbd">Alt+V</span>
+                        </span>
+                      </div>
+
+                      <div class="t3-composer-bar__right">
+                        <button
+                          type="submit"
+                          class="t3-send-btn"
+                          :class="{ 't3-send-btn--queue': syncOffline }"
+                          :disabled="!promptInput.trim()"
+                          :title="syncOffline ? 'Queue offline (Enter)' : 'Send message (Enter)'"
+                          aria-label="Send message"
+                        >
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                            <path
+                              d="M8 12.5V3.5M8 3.5L4.2 7.3M8 3.5L11.8 7.3"
+                              stroke="currentColor"
+                              stroke-width="1.75"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
                   </form>
                 </div>
               </div>
