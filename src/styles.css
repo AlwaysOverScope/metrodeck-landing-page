@@ -3822,7 +3822,15 @@ code {
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--ae-border-subtle);
   text-align: left;
-  transition: border-color 0.16s, background-color 0.16s, transform 0.14s, box-shadow 0.16s;
+  transition:
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.infra-tier-btn:active {
+  transform: scale(0.985);
 }
 
 .infra-tier-btn:hover {
@@ -3963,13 +3971,86 @@ code {
   color: var(--ae-text-secondary);
 }
 
+.infra-stage {
+  position: relative;
+  overflow: visible;
+}
+
+/* Smooth cross-dissolve between Topology (Tiers 0-2) and Enterprise (Tier 3) */
+.infra-panel-enter-active {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.infra-panel-leave-active {
+  transition: opacity 0.16s ease-in, transform 0.16s ease-in;
+}
+
+.infra-panel-enter-from {
+  opacity: 0;
+  transform: translateY(10px) scale(0.992);
+}
+
+.infra-panel-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.995);
+}
+
+/* Smooth link-counter pill enter/leave */
+.infra-pill-enter-active,
+.infra-pill-leave-active {
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.infra-pill-enter-from,
+.infra-pill-leave-to {
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+/* Smooth Tier 2 entrance for Data Sync & Your Phone */
+@keyframes infraSlideLeftIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes infraSlideUpIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.infra-diagram.is-mobile-mode .infra-datasync-card,
+.infra-diagram.is-mobile-mode .infra-col-head--sync {
+  animation: infraSlideLeftIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.infra-diagram.is-mobile-mode .infra-phone-head,
+.infra-diagram.is-mobile-mode .infra-mobile-card {
+  animation: infraSlideUpIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
 .infra-diagram.is-tier0 .infra-remote-col {
   opacity: 0.62;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.26s ease;
 }
 
 .infra-diagram.is-tier0 .infra-remote-col:hover {
   opacity: 0.92;
+}
+
+.infra-remote-col {
+  transition: opacity 0.26s ease;
 }
 
 .infra-diagram {

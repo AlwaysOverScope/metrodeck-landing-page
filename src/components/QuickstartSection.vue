@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick } from "vue";
+import { ref, computed, nextTick, onBeforeUnmount } from "vue";
 import MetroDeckLogo from "./MetroDeckLogo.vue";
 
 const TIERS = [
@@ -11,9 +11,18 @@ const TIERS = [
 
 const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
 const sectionRef = ref(null);
+const stageRef = ref(null);
+let stageHeightTimer = null;
 
 const mobileAdded = computed(() => activeTier.value === 2);
 const isEnterprise = computed(() => activeTier.value === 3);
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+  );
+}
 
 const remoteVms = ref([
   {
@@ -52,8 +61,16 @@ const connectedCount = computed(() => remoteVms.value.filter((vm) => vm.connecte
 
 async function selectTier(tierId) {
   if (activeTier.value === tierId) return;
-  const sec = sectionRef.value;
-  const topBefore = sec ? sec.getBoundingClientRect().top : null;
+  const prevTier = activeTier.value;
+  const stage = stageRef.value;
+  const reduceMotion = prefersReducedMotion();
+
+  // Capture pre-transition geometry for FLIP & smooth container height interpolation
+  const fromHeight = stage ? stage.getBoundingClientRect().height : 0;
+  const captureRect = (sel) => stage?.querySelector(sel)?.getBoundingClientRect() || null;
+  const stayedInDiagram = prevTier !== 3 && tierId !== 3;
+  const beforeHost = stayedInDiagram ? captureRect(".infra-host-box") : null;
+  const beforeRemote = stayedInDiagram ? captureRect(".infra-remote-wrap") : null;
 
   activeTier.value = tierId;
 
@@ -67,13 +84,106 @@ async function selectTier(tierId) {
   }
 
   await nextTick();
-  if (sec && topBefore !== null) {
-    const topAfter = sec.getBoundingClientRect().top;
-    const delta = topAfter - topBefore;
-    if (Math.abs(delta) > 1) {
-      window.scrollBy({ top: delta, behavior: "instant" });
+  if (reduceMotion || !stage || !stayedInDiagram) return;
+
+  // 1. Smoothly animate stage height when toggling between Tier 0/1 and Tier 2
+  if (stageHeightTimer) {
+    clearTimeout(stageHeightTimer);
+    stageHeightTimer = null;
+  }
+  stage.style.transition = "none";
+  stage.style.height = "auto";
+  const toHeight = stage.getBoundingClientRect().height;
+
+  if (Math.abs(toHeight - fromHeight) > 2) {
+    stage.style.height = `${fromHeight}px`;
+    void stage.offsetHeight;
+    stage.style.transition = "height 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+    stage.style.height = `${toHeight}px`;
+    stageHeightTimer = setTimeout(() => {
+      stage.style.height = "";
+      stage.style.transition = "";
+      stageHeightTimer = null;
+    }, 380);
+  } else {
+    stage.style.height = "";
+    stage.style.transition = "";
+  }
+
+  // 2. FLIP persistent topology columns when toggling between Tiers 0/1 and Tier 2
+  const flipEl = (sel, beforeRect) => {
+    if (!beforeRect) return;
+    const el = stage.querySelector(sel);
+    if (!el || typeof el.animate !== "function") return;
+    const afterRect = el.getBoundingClientRect();
+    const dx = beforeRect.left - afterRect.left;
+    const dy = beforeRect.top - afterRect.top;
+    const sx = afterRect.width > 0 ? beforeRect.width / afterRect.width : 1;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01) return;
+    el.animate(
+      [
+        { transformOrigin: "top left", transform: `translate3d(${dx}px, ${dy}px, 0) scaleX(${sx})` },
+        { transformOrigin: "top left", transform: "translate3d(0, 0, 0) scaleX(1)" },
+      ],
+      { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  };
+
+  if (prevTier === 2 || tierId === 2) {
+    flipEl(".infra-host-box", beforeHost);
+    flipEl(".infra-remote-wrap", beforeRemote);
+
+    // Gently fade bridges in after FLIP settles so curves never look detached mid-flight
+    for (const bridge of stage.querySelectorAll(".infra-bridge-svg")) {
+      if (typeof bridge.animate === "function") {
+        bridge.animate(
+          [
+            { opacity: 0 },
+            { opacity: 0, offset: 0.32 },
+            { opacity: 1 },
+          ],
+          { duration: 360, easing: "ease-out" }
+        );
+      }
     }
   }
+}
+
+function onPanelBeforeLeave(el) {
+  const stage = stageRef.value;
+  if (!stage || prefersReducedMotion()) return;
+  if (stageHeightTimer) {
+    clearTimeout(stageHeightTimer);
+    stageHeightTimer = null;
+  }
+  stage.style.transition = "none";
+  stage.style.height = `${el.offsetHeight}px`;
+}
+
+function onPanelEnter(el) {
+  const stage = stageRef.value;
+  if (!stage || prefersReducedMotion()) return;
+  const targetH = el.offsetHeight;
+  void stage.offsetHeight;
+  stage.style.transition = "height 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
+  stage.style.height = `${targetH}px`;
+  if (stageHeightTimer) clearTimeout(stageHeightTimer);
+  stageHeightTimer = setTimeout(() => {
+    stage.style.height = "";
+    stage.style.transition = "";
+    stageHeightTimer = null;
+  }, 340);
+}
+
+function onPanelAfterEnter() {
+  const stage = stageRef.value;
+  if (stageHeightTimer) {
+    clearTimeout(stageHeightTimer);
+    stageHeightTimer = null;
+  }
+  if (!stage) return;
+  stage.style.height = "";
+  stage.style.transition = "";
 }
 
 function toggleVm(id) {
@@ -115,6 +225,13 @@ function mobileCurve(baseY) {
   const ty = baseY + remoteShiftY.value;
   return `M 0 384 C 68 384, 76 ${ty}, 144 ${ty}`;
 }
+
+onBeforeUnmount(() => {
+  if (stageHeightTimer) {
+    clearTimeout(stageHeightTimer);
+    stageHeightTimer = null;
+  }
+});
 </script>
 
 <template>
@@ -149,51 +266,62 @@ function mobileCurve(baseY) {
         </button>
       </div>
 
-      <!-- Tier 3: Enterprise Solution (Coming Soon) -->
-      <div v-if="isEnterprise" class="infra-ent-card" role="tabpanel" aria-label="Tier 3 Enterprise Solution">
-        <div class="infra-ent-head">
-          <div>
-            <span class="infra-ent-kicker mono">TIER 3 &middot; COMING SOON</span>
-            <h3>Enterprise Solution</h3>
-            <p>
-              Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
-              compliance-bound networks &mdash; fully self-hosted on your infrastructure.
-            </p>
-          </div>
-          <span class="pill pill--warn mono">Coming soon</span>
-        </div>
+      <!-- Animated Stage for Tier Views -->
+      <div ref="stageRef" class="infra-stage">
+        <Transition
+          name="infra-panel"
+          mode="out-in"
+          @before-leave="onPanelBeforeLeave"
+          @enter="onPanelEnter"
+          @after-enter="onPanelAfterEnter"
+          @enter-cancelled="onPanelAfterEnter"
+        >
+          <!-- Tier 3: Enterprise Solution (Coming Soon) -->
+          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Tier 3 Enterprise Solution">
+            <div class="infra-ent-head">
+              <div>
+                <span class="infra-ent-kicker mono">TIER 3 &middot; COMING SOON</span>
+                <h3>Enterprise Solution</h3>
+                <p>
+                  Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
+                  compliance-bound networks &mdash; fully self-hosted on your infrastructure.
+                </p>
+              </div>
+              <span class="pill pill--warn mono">Coming soon</span>
+            </div>
 
-        <div class="infra-ent-grid">
-          <div class="infra-ent-item">
-            <strong>SSO &amp; SAML / OIDC</strong>
-            <span>Okta, Microsoft Entra ID, Authentik, and hardware-key sign-in.</span>
+            <div class="infra-ent-grid">
+              <div class="infra-ent-item">
+                <strong>SSO &amp; SAML / OIDC</strong>
+                <span>Okta, Microsoft Entra ID, Authentik, and hardware-key sign-in.</span>
+              </div>
+              <div class="infra-ent-item">
+                <strong>Org RBAC &amp; Policy Packs</strong>
+                <span>Centralized sandbox rules, secret scopes, and multi-reviewer approvals.</span>
+              </div>
+              <div class="infra-ent-item">
+                <strong>Tamper-Evident Audit Log</strong>
+                <span>Signed trail of every agent tool call, diff, and host sign-off.</span>
+              </div>
+              <div class="infra-ent-item">
+                <strong>HA Control Cluster</strong>
+                <span>Multi-node failover and pooled GPU / VM runners across VPCs.</span>
+              </div>
+            </div>
           </div>
-          <div class="infra-ent-item">
-            <strong>Org RBAC &amp; Policy Packs</strong>
-            <span>Centralized sandbox rules, secret scopes, and multi-reviewer approvals.</span>
-          </div>
-          <div class="infra-ent-item">
-            <strong>Tamper-Evident Audit Log</strong>
-            <span>Signed trail of every agent tool call, diff, and host sign-off.</span>
-          </div>
-          <div class="infra-ent-item">
-            <strong>HA Control Cluster</strong>
-            <span>Multi-node failover and pooled GPU / VM runners across VPCs.</span>
-          </div>
-        </div>
-      </div>
 
-      <!-- Tiers 0, 1, 2: Grid-Aligned Self-Hosted Topology (25 × 48px = 1200px) -->
-      <div
-        v-else
-        class="infra-diagram"
-        :class="{
-          'is-mobile-mode': mobileAdded,
-          'is-tier0': activeTier === 0,
-        }"
-        role="tabpanel"
-        aria-label="MetroDeck self-hosted local, Data Sync, mobile, and remote machine infrastructure diagram"
-      >
+          <!-- Tiers 0, 1, 2: Grid-Aligned Self-Hosted Topology (25 × 48px = 1200px) -->
+          <div
+            v-else
+            key="topology"
+            class="infra-diagram"
+            :class="{
+              'is-mobile-mode': mobileAdded,
+              'is-tier0': activeTier === 0,
+            }"
+            role="tabpanel"
+            aria-label="MetroDeck self-hosted local, Data Sync, mobile, and remote machine infrastructure diagram"
+          >
         <!-- Optional Left Area Headers (appear in Tier 2) -->
         <div v-if="mobileAdded" class="infra-col-head infra-col-head--sync">
           <span class="infra-col-label">
@@ -396,13 +524,15 @@ function mobileCurve(baseY) {
           </svg>
 
           <!-- Only render link counter when >= 1 machine is connected -->
-          <span
-            v-if="connectedCount > 0"
-            class="infra-bridge-pill mono"
-            :class="{ 'infra-bridge-pill--sync': mobileAdded }"
-          >
-            {{ connectedCount }} linked
-          </span>
+          <Transition name="infra-pill">
+            <span
+              v-if="connectedCount > 0"
+              class="infra-bridge-pill mono"
+              :class="{ 'infra-bridge-pill--sync': mobileAdded }"
+            >
+              {{ connectedCount }} linked
+            </span>
+          </Transition>
         </div>
 
         <!-- Right Column: Other Machines -->
@@ -460,6 +590,8 @@ function mobileCurve(baseY) {
             </button>
           </div>
         </div>
+      </div>
+        </Transition>
       </div>
     </div>
   </section>
