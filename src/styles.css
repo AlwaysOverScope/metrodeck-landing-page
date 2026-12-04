@@ -1497,25 +1497,32 @@ code {
 }
 
 .md-spawn-btn {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--ae-accent-primary);
-  background: var(--ae-accent-primary-soft);
-  border: 1px solid rgba(139, 125, 255, 0.32);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ae-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 5px;
-  padding: 2px 7px;
-  transition: background-color 0.14s, transform 0.12s;
+  padding: 0;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
 }
 
 .md-spawn-btn:hover {
-  background: rgba(139, 125, 255, 0.24);
+  color: var(--ae-text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--ae-border-subtle);
 }
 
 .md-sessions-scroll {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   overflow-y: auto;
   max-height: 430px;
 }
@@ -1700,38 +1707,109 @@ code {
 }
 
 .md-session-card {
+  width: 100%;
   text-align: left;
-  padding: 10px 11px;
+  padding: 8px 9px;
   border-radius: 8px;
-  background: var(--ae-bg-surface);
-  border: 1px solid var(--ae-border-subtle);
+  background: transparent;
+  border: 1.5px solid transparent;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  transition: border-color 0.14s, background-color 0.14s;
+  gap: 4px;
+  color: var(--ae-text-secondary);
+  transition: border-color 0.14s, background-color 0.14s, color 0.14s;
 }
 
 .md-session-card:hover {
-  border-color: var(--ae-border-default);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ae-text-primary);
 }
 
 .md-session-card.is-selected {
-  border-color: rgba(139, 125, 255, 0.48);
-  background: #161524;
+  border-color: rgba(139, 125, 255, 0.85);
+  background: rgba(139, 125, 255, 0.11);
+  color: var(--ae-text-primary);
 }
 
 .md-session-top {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+.md-sdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.md-sdot--active {
+  background: #8b7dff;
+  box-shadow: 0 0 6px rgba(139, 125, 255, 0.5);
+}
+
+.md-sdot--idle {
+  background: var(--ae-text-muted);
+  opacity: 0.55;
+}
+
+.md-sess-name {
+  flex: 1;
+  min-width: 0;
   font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ae-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-orch-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #a99eff;
+  background: rgba(139, 125, 255, 0.16);
+  border: 1px solid rgba(139, 125, 255, 0.36);
+  flex-shrink: 0;
+}
+
+.md-env-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  flex-shrink: 0;
+}
+
+.md-sess-state {
+  font-size: 10px;
+  color: var(--ae-text-muted);
+  flex-shrink: 0;
+}
+
+.md-sess-state.is-active-state {
+  color: #8b7dff;
+  font-weight: 600;
 }
 
 .md-session-sub {
-  font-size: 11.5px;
-  color: var(--ae-text-secondary);
-  line-height: 1.4;
+  padding-left: 13px;
+  font-size: 11px;
+  color: var(--ae-text-muted);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .md-session-meta {

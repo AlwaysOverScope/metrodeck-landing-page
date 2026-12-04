@@ -32,12 +32,15 @@ function toggleWorklog(key) {
 const SESSIONS = ref([
   {
     id: "agy",
+    label: "invoice-orch",
     name: "Antigravity",
+    role: "orchestrator",
+    env: "homelab",
     runtime: "agy",
     model: "gemini-2.5-pro",
     provider: "agy",
-    status: "working",
-    summary: "Drafting Q4 invoice #1042",
+    status: "waiting",
+    summary: "Created drafts/invoice-1042.json for $4,250…",
     messages: [
       { id: "m1", role: "user", text: "Draft the Q4 invoice for XYZ Corp ($4,250) and verify idempotency." },
       {
@@ -59,12 +62,15 @@ const SESSIONS = ref([
   },
   {
     id: "claude",
+    label: "billing-guard",
     name: "Claude Code",
+    role: "worker",
+    env: "homelab",
     runtime: "claude",
     model: "claude-sonnet-4",
     provider: "claude",
-    status: "needs_input",
-    summary: "Idempotency guard (+48 -12)",
+    status: "idle",
+    summary: "Added a UUIDv7 SQLite ledger check in invoice.rs…",
     messages: [
       { id: "c1", role: "user", text: "Guard send_invoice against duplicate retries on dropped connections." },
       {
@@ -79,6 +85,29 @@ const SESSIONS = ref([
         text: "Added a UUIDv7 SQLite ledger check in crates/billing/src/invoice.rs so retried approvals never double-execute.",
         actionTab: "code",
         actionLabel: "Inspect Diff",
+      },
+    ],
+  },
+  {
+    id: "codex",
+    label: "pdf-export",
+    name: "Codex CLI",
+    role: "worker",
+    env: "homelab",
+    runtime: "codex",
+    model: "gpt-5-codex",
+    provider: "codex",
+    status: "idle",
+    summary: "Ready — PDF invoice layout verified in sandbox…",
+    messages: [
+      { id: "x1", role: "user", text: "Verify PDF export layout for Q4 invoices." },
+      {
+        id: "x2",
+        role: "agent",
+        worklogSummary: "Worked · 1 tool call",
+        worklogLatest: "cargo test pdf",
+        calls: [{ name: "run_command", summary: "cargo test pdf → 8 passed (0.29s)" }],
+        text: "PDF invoice layout checks pass cleanly with zero regressions.",
       },
     ],
   },
@@ -175,21 +204,24 @@ function scrollTranscript() {
 
 function spawnSession() {
   const presets = [
-    { name: "Codex CLI", runtime: "codex", model: "gpt-5-codex", provider: "codex" },
-    { name: "Claude Code", runtime: "claude", model: "claude-sonnet-4", provider: "claude" },
-    { name: "Antigravity", runtime: "agy", model: "gemini-2.5-pro", provider: "agy" },
+    { label: "worker-codex", name: "Codex CLI", runtime: "codex", model: "gpt-5-codex", provider: "codex", env: "homelab" },
+    { label: "worker-claude", name: "Claude Code", runtime: "claude", model: "claude-sonnet-4", provider: "claude", env: "homelab" },
+    { label: "worker-agy", name: "Antigravity", runtime: "agy", model: "gemini-2.5-pro", provider: "agy", env: "homelab" },
   ];
   const chosen = presets[spawnCount.value % presets.length];
   spawnCount.value += 1;
   const id = `s-${spawnCount.value}`;
   SESSIONS.value.unshift({
     id,
+    label: `${chosen.label}-${spawnCount.value}`,
     name: chosen.name,
+    role: "worker",
+    env: chosen.env,
     runtime: chosen.runtime,
     model: chosen.model,
     provider: chosen.provider,
-    status: "ready",
-    summary: "Isolated sandbox ready",
+    status: "waiting",
+    summary: "Firecracker sandbox attached — ready…",
     messages: [
       {
         id: `${id}-init`,
@@ -570,8 +602,17 @@ function onVmKeydown(e) {
             <div v-if="activeTab === 'work'" key="work" class="md-work-split md-work-split--rich">
               <div class="md-sessions-col">
                 <div class="md-col-head">
-                  <span>AGENTS</span>
-                  <button type="button" id="md-spawn-btn" class="md-spawn-btn" @click="spawnSession">+ New</button>
+                  <span>SESSIONS</span>
+                  <button
+                    type="button"
+                    id="md-spawn-btn"
+                    class="md-spawn-btn"
+                    title="New session"
+                    aria-label="New session"
+                    @click="spawnSession"
+                  >
+                    +
+                  </button>
                 </div>
 
                 <div class="md-sessions-scroll">
@@ -584,33 +625,27 @@ function onVmKeydown(e) {
                     @click="selectedSessionId = s.id"
                   >
                     <div class="md-session-top">
-                      <span class="md-session-id">
-                        <span class="md-prov-dot" :class="`md-prov-dot--${s.provider}`" aria-hidden="true">
-                          <svg v-if="s.provider === 'claude'" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12.92 2.15a.92.92 0 0 0-1.84 0l-.42 6.84-4.27-5.38a.92.92 0 0 0-1.44 1.15l4.38 5.29-6.64-1.7a.92.92 0 0 0-.46 1.78l6.67 1.6-6.29 2.74a.92.92 0 1 0 .74 1.69l6.24-2.85-3.32 5.99a.92.92 0 0 0 1.61.9l3.21-6.05.42 6.84a.92.92 0 0 0 1.84 0l.42-6.84 3.21 6.05a.92.92 0 0 0 1.61-.9l-3.32-5.99 6.24 2.85a.92.92 0 1 0 .74-1.69l-6.29-2.74 6.67-1.6a.92.92 0 0 0-.46-1.78l-6.64 1.7 4.38-5.29a.92.92 0 1 0-1.44-1.15l-4.27 5.38-.42-6.84Z" />
-                          </svg>
-                          <svg v-else-if="s.provider === 'codex'" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4" />
-                            <circle cx="12" cy="12" r="2.2" />
-                          </svg>
-                          <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 1.75c.72 5.56 4.69 9.53 10.25 10.25-5.56.72-9.53 4.69-10.25 10.25-.72-5.56-4.69-9.53-10.25-10.25C7.31 11.28 11.28 7.31 12 1.75Z" />
-                          </svg>
-                        </span>
-                        <strong>{{ s.name }}</strong>
-                      </span>
                       <span
-                        class="pill md-status-pill"
+                        class="md-sdot"
                         :class="
-                          s.status === 'working'
-                            ? 'pill--agent'
-                            : s.status === 'needs_input'
-                              ? 'pill--warn'
-                              : 'pill--ok'
+                          s.status === 'working' || s.status === 'waiting'
+                            ? 'md-sdot--active'
+                            : 'md-sdot--idle'
+                        "
+                        aria-hidden="true"
+                      ></span>
+                      <span class="md-sess-name">{{ s.label }}</span>
+                      <span v-if="s.role === 'orchestrator'" class="md-orch-badge mono">ORCH</span>
+                      <span class="md-env-badge mono">{{ s.env }}</span>
+                      <span
+                        class="md-sess-state mono"
+                        :class="
+                          s.status === 'working' || s.status === 'waiting'
+                            ? 'is-active-state'
+                            : ''
                         "
                       >
-                        <span v-if="s.status === 'working'" class="dot dot--pulse"></span>
-                        {{ s.status === "needs_input" ? "review" : s.status }}
+                        {{ s.status === "working" ? "working" : s.status === "waiting" ? "waiting" : s.runtime }}
                       </span>
                     </div>
                     <span class="md-session-sub">{{ s.summary }}</span>
