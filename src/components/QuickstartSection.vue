@@ -2,11 +2,11 @@
 import { ref, computed, nextTick, onBeforeUnmount } from "vue";
 import MetroDeckLogo from "./MetroDeckLogo.vue";
 
-const TIERS = [
-  { id: 0, badge: "Tier 0", name: "Local only", sub: "Single computer" },
-  { id: 1, badge: "Tier 1", name: "VMs attached", sub: "Remote machines" },
-  { id: 2, badge: "Tier 2", name: "VMs + Mobile", sub: "Data Sync & phone" },
-  { id: 3, badge: "Tier 3", name: "Enterprise", sub: "Teams & SSO", soon: true },
+const SETUPS = [
+  { id: 0, name: "Local", sub: "Single computer" },
+  { id: 1, name: "Machines", sub: "VMs & servers attached" },
+  { id: 2, name: "Remote", sub: "Phone, Sync & VMs" },
+  { id: 3, name: "Enterprise", sub: "Teams & SSO", soon: true },
 ];
 
 const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
@@ -241,10 +241,10 @@ onBeforeUnmount(() => {
         <h2>Self-hosted. Running in a minute.</h2>
       </div>
 
-      <!-- Interactive Deployment Tier Switcher -->
-      <div class="infra-tier-bar" role="tablist" aria-label="Choose deployment tier">
+      <!-- Interactive Setup Switcher -->
+      <div class="infra-tier-bar" role="tablist" aria-label="Choose self-hosted setup">
         <button
-          v-for="t in TIERS"
+          v-for="t in SETUPS"
           :key="t.id"
           type="button"
           role="tab"
@@ -258,15 +258,14 @@ onBeforeUnmount(() => {
           @click="selectTier(t.id)"
         >
           <span class="infra-tier-top">
-            <span class="infra-tier-badge mono">{{ t.badge }}</span>
+            <strong>{{ t.name }}</strong>
             <span v-if="t.soon" class="infra-tier-soon mono">Coming soon</span>
           </span>
-          <strong>{{ t.name }}</strong>
           <span class="infra-tier-sub mono">{{ t.sub }}</span>
         </button>
       </div>
 
-      <!-- Animated Stage for Tier Views -->
+      <!-- Animated Stage for Setup Views -->
       <div ref="stageRef" class="infra-stage">
         <Transition
           name="infra-panel"
@@ -276,11 +275,11 @@ onBeforeUnmount(() => {
           @after-enter="onPanelAfterEnter"
           @enter-cancelled="onPanelAfterEnter"
         >
-          <!-- Tier 3: Enterprise Solution (Coming Soon) -->
-          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Tier 3 Enterprise Solution">
+          <!-- Enterprise Solution (Coming Soon) -->
+          <div v-if="isEnterprise" key="enterprise" class="infra-ent-card" role="tabpanel" aria-label="Enterprise Solution">
             <div class="infra-ent-head">
               <div>
-                <span class="infra-ent-kicker mono">TIER 3</span>
+                <span class="infra-ent-kicker mono">ENTERPRISE</span>
                 <h3>Enterprise Solution</h3>
                 <p>
                   Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
