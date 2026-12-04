@@ -3151,6 +3151,7 @@ code {
 
 .ascii-train-rig {
   position: relative;
+  z-index: 2;
   width: 89ch;
   max-width: none;
   align-self: flex-start;
@@ -3285,10 +3286,17 @@ code {
 .ascii-wheel {
   color: #e2e8f0;
   font-weight: 700;
+  text-shadow: 0 1px 4px rgba(5, 7, 12, 0.95), 0 0 2px rgba(5, 7, 12, 0.95);
+}
+
+.ascii-spoke {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .ascii-wheel-rim {
-  color: #94a3b8;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(5, 7, 12, 0.95);
 }
 
 .ascii-coupler {
@@ -3549,10 +3557,12 @@ code {
 }
 
 .ts-track {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 63ch;
-  height: 20px;
-  margin-top: 6px;
+  height: 22px;
+  margin-top: -16px;
   padding-bottom: 2px;
   border-bottom: 1px solid var(--ae-border-subtle);
   display: flex;
@@ -7984,6 +7994,7 @@ code {
   }
   .ts-track {
     max-width: 100%;
+    margin-top: 6px;
   }
   .train-controls--4 {
     grid-template-columns: repeat(2, 1fr);

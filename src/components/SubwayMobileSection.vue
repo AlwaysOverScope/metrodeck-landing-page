@@ -4,6 +4,9 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 const syncPhase = ref("station"); // station | choppy | tunnel
 
 const BAR_COUNT = 54;
+const WHEEL_FRAMES = ["|", "\\", "-", "/"]; // Counter-clockwise spin matching leftward train motion
+const wheelStep = ref(0);
+const wheelSpoke = computed(() => WHEEL_FRAMES[wheelStep.value % WHEEL_FRAMES.length]);
 let tickCounter = 0;
 let intervalId = 0;
 
@@ -39,6 +42,7 @@ onMounted(() => {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   intervalId = window.setInterval(() => {
     tickCounter += 1;
+    wheelStep.value = tickCounter;
     const next = sampleForPhase(syncPhase.value, tickCounter);
     // New samples enter from the LEFT (ahead of the left-facing train) and flow RIGHT underneath the wheels
     trackBars.value = [next, ...trackBars.value.slice(0, BAR_COUNT - 1)];
@@ -156,10 +160,10 @@ const phoneStatus = computed(() => {
 |'----'||<span class="ascii-coupler">###</span>||_____________________</pre>
             </div>
 
-            <!-- Undercarriage, Steel Bogie Wheels & Trailing Car -->
+            <!-- Undercarriage, Rotating Steel Bogie Wheels & Trailing Car -->
             <pre class="ascii-art ascii-art--chassis" aria-hidden="true">      |==+-----------+=========================+-----------+==|<span class="ascii-coupler">###</span>|==+-----------+=====
       `-/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\_______________________/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\_<span class="ascii-coupler">===</span>_/| <span class="ascii-wheel-rim">.-.</span>   <span class="ascii-wheel-rim">.-.</span> |\____
-        <span class="ascii-wheel">( O )=( O )</span>                             <span class="ascii-wheel">( O )=( O )</span>       <span class="ascii-wheel">( O )=( O )</span>      
+        <span class="ascii-wheel">( <span class="ascii-spoke">{{ wheelSpoke }}</span> )=( <span class="ascii-spoke">{{ wheelSpoke }}</span> )</span>                             <span class="ascii-wheel">( <span class="ascii-spoke">{{ wheelSpoke }}</span> )=( <span class="ascii-spoke">{{ wheelSpoke }}</span> )</span>       <span class="ascii-wheel">( <span class="ascii-spoke">{{ wheelSpoke }}</span> )=( <span class="ascii-spoke">{{ wheelSpoke }}</span> )</span>      
          <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>                               <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>         <span class="ascii-wheel-rim">`-'</span>   <span class="ascii-wheel-rim">`-'</span>       </pre>
           </div>
 
