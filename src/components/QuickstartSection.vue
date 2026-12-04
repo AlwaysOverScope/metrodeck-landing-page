@@ -2,22 +2,18 @@
 import { ref, computed, nextTick } from "vue";
 import MetroDeckLogo from "./MetroDeckLogo.vue";
 
-const mobileAdded = ref(false);
+const TIERS = [
+  { id: 0, badge: "Tier 0", name: "Local only", sub: "Single computer" },
+  { id: 1, badge: "Tier 1", name: "VMs attached", sub: "Remote machines" },
+  { id: 2, badge: "Tier 2", name: "VMs + Mobile", sub: "Data Sync & phone" },
+  { id: 3, badge: "Tier 3", name: "Enterprise", sub: "Coming soon", soon: true },
+];
+
+const activeTier = ref(1); // 0 = Local only, 1 = VMs attached, 2 = VMs + Mobile, 3 = Enterprise (Coming soon)
 const sectionRef = ref(null);
 
-async function toggleMobileDevice() {
-  const sec = sectionRef.value;
-  const topBefore = sec ? sec.getBoundingClientRect().top : null;
-  mobileAdded.value = !mobileAdded.value;
-  await nextTick();
-  if (sec && topBefore !== null) {
-    const topAfter = sec.getBoundingClientRect().top;
-    const delta = topAfter - topBefore;
-    if (Math.abs(delta) > 1) {
-      window.scrollBy({ top: delta, behavior: "instant" });
-    }
-  }
-}
+const mobileAdded = computed(() => activeTier.value === 2);
+const isEnterprise = computed(() => activeTier.value === 3);
 
 const remoteVms = ref([
   {
@@ -54,15 +50,52 @@ const remoteVms = ref([
 
 const connectedCount = computed(() => remoteVms.value.filter((vm) => vm.connected).length);
 
+async function selectTier(tierId) {
+  if (activeTier.value === tierId) return;
+  const sec = sectionRef.value;
+  const topBefore = sec ? sec.getBoundingClientRect().top : null;
+
+  activeTier.value = tierId;
+
+  if (tierId === 0) {
+    for (const vm of remoteVms.value) vm.connected = false;
+  } else if (tierId === 1 || tierId === 2) {
+    if (connectedCount.value === 0) {
+      remoteVms.value[0].connected = true;
+      remoteVms.value[1].connected = true;
+    }
+  }
+
+  await nextTick();
+  if (sec && topBefore !== null) {
+    const topAfter = sec.getBoundingClientRect().top;
+    const delta = topAfter - topBefore;
+    if (Math.abs(delta) > 1) {
+      window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  }
+}
+
 function toggleVm(id) {
   const vm = remoteVms.value.find((item) => item.id === id);
-  if (vm) vm.connected = !vm.connected;
+  if (!vm) return;
+  vm.connected = !vm.connected;
+  if (activeTier.value === 0 && vm.connected) {
+    activeTier.value = 1;
+  } else if (activeTier.value === 1 && connectedCount.value === 0) {
+    activeTier.value = 0;
+  }
 }
 
 function toggleAllVms() {
   const shouldConnect = connectedCount.value < remoteVms.value.length;
   for (const vm of remoteVms.value) {
     vm.connected = shouldConnect;
+  }
+  if (shouldConnect && activeTier.value === 0) {
+    activeTier.value = 1;
+  } else if (!shouldConnect && activeTier.value === 1) {
+    activeTier.value = 0;
   }
 }
 
@@ -91,13 +124,77 @@ function mobileCurve(baseY) {
         <h2>Self-hosted. Running in a minute.</h2>
       </div>
 
-      <!-- Grid-Aligned Self-Hosted Topology (25 × 48px = 1200px in both states) -->
+      <!-- Interactive Deployment Tier Switcher -->
+      <div class="infra-tier-bar" role="tablist" aria-label="Choose deployment tier">
+        <button
+          v-for="t in TIERS"
+          :key="t.id"
+          type="button"
+          role="tab"
+          :id="`infra-tier-btn-${t.id}`"
+          class="infra-tier-btn"
+          :class="{
+            'is-active': activeTier === t.id,
+            'is-enterprise': t.soon,
+          }"
+          :aria-selected="activeTier === t.id"
+          @click="selectTier(t.id)"
+        >
+          <span class="infra-tier-top">
+            <span class="infra-tier-badge mono">{{ t.badge }}</span>
+            <span v-if="t.soon" class="infra-tier-soon mono">Coming soon</span>
+          </span>
+          <strong>{{ t.name }}</strong>
+          <span class="infra-tier-sub mono">{{ t.sub }}</span>
+        </button>
+      </div>
+
+      <!-- Tier 3: Enterprise Solution (Coming Soon) -->
+      <div v-if="isEnterprise" class="infra-ent-card" role="tabpanel" aria-label="Tier 3 Enterprise Solution">
+        <div class="infra-ent-head">
+          <div>
+            <span class="infra-ent-kicker mono">TIER 3 &middot; COMING SOON</span>
+            <h3>Enterprise Solution</h3>
+            <p>
+              Built for engineering teams running shared agent fleets across private clouds, on-prem clusters, and
+              compliance-bound networks &mdash; fully self-hosted on your infrastructure.
+            </p>
+          </div>
+          <span class="pill pill--warn mono">Coming soon</span>
+        </div>
+
+        <div class="infra-ent-grid">
+          <div class="infra-ent-item">
+            <strong>SSO &amp; SAML / OIDC</strong>
+            <span>Okta, Microsoft Entra ID, Authentik, and hardware-key sign-in.</span>
+          </div>
+          <div class="infra-ent-item">
+            <strong>Org RBAC &amp; Policy Packs</strong>
+            <span>Centralized sandbox rules, secret scopes, and multi-reviewer approvals.</span>
+          </div>
+          <div class="infra-ent-item">
+            <strong>Tamper-Evident Audit Log</strong>
+            <span>Signed trail of every agent tool call, diff, and host sign-off.</span>
+          </div>
+          <div class="infra-ent-item">
+            <strong>HA Control Cluster</strong>
+            <span>Multi-node failover and pooled GPU / VM runners across VPCs.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tiers 0, 1, 2: Grid-Aligned Self-Hosted Topology (25 × 48px = 1200px) -->
       <div
+        v-else
         class="infra-diagram"
-        :class="{ 'is-mobile-mode': mobileAdded }"
+        :class="{
+          'is-mobile-mode': mobileAdded,
+          'is-tier0': activeTier === 0,
+        }"
+        role="tabpanel"
         aria-label="MetroDeck self-hosted local, Data Sync, mobile, and remote machine infrastructure diagram"
       >
-        <!-- Optional Left Area Headers (appear when mobileAdded) -->
+        <!-- Optional Left Area Headers (appear in Tier 2) -->
         <div v-if="mobileAdded" class="infra-col-head infra-col-head--sync">
           <span class="infra-col-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -129,7 +226,7 @@ function mobileCurve(baseY) {
           <span class="infra-col-sub mono">NETWORK / VPN</span>
         </div>
 
-        <div class="infra-col-head infra-col-head--remote">
+        <div class="infra-col-head infra-col-head--remote" :class="{ 'is-dimmed': activeTier === 0 }">
           <span class="infra-col-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
               <rect x="3" y="4" width="18" height="6" rx="1.5" />
@@ -144,7 +241,7 @@ function mobileCurve(baseY) {
           </button>
         </div>
 
-        <!-- Extra Left Area: Data Sync + Left Pairing Bridge -->
+        <!-- Extra Left Area: Data Sync + Left Pairing Bridge (Tier 2) -->
         <div v-if="mobileAdded" class="infra-datasync-wrap">
           <div class="infra-datasync-card">
             <div class="infra-datasync-head">
@@ -187,7 +284,7 @@ function mobileCurve(baseY) {
           </svg>
         </div>
 
-        <!-- Center-Left Stack: Your Computer (top) + Your Phone (bottom) -->
+        <!-- Center-Left Stack: Your Computer (top) + Your Phone (bottom in Tier 2) -->
         <div class="infra-left-stack">
           <div class="infra-host-box" :class="{ 'is-dimmed': mobileAdded }">
             <span v-if="mobileAdded" class="infra-host-left-port" aria-hidden="true"></span>
@@ -298,7 +395,7 @@ function mobileCurve(baseY) {
             </template>
           </svg>
 
-          <!-- Only render link counter when >= 1 machine is connected; anchored smoothly with zero jump -->
+          <!-- Only render link counter when >= 1 machine is connected -->
           <span
             v-if="connectedCount > 0"
             class="infra-bridge-pill mono"
@@ -363,22 +460,6 @@ function mobileCurve(baseY) {
             </button>
           </div>
         </div>
-      </div>
-
-      <div class="infra-device-bar">
-        <button
-          type="button"
-          id="infra-add-device-btn"
-          class="btn btn-secondary infra-add-device-btn"
-          :class="{ 'is-active': mobileAdded }"
-          @click="toggleMobileDevice"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="6" y="2" width="12" height="20" rx="2.5" />
-            <line x1="11" y1="18" x2="13" y2="18" />
-          </svg>
-          <span>{{ mobileAdded ? "Remove mobile device" : "Add mobile device" }}</span>
-        </button>
       </div>
     </div>
   </section>

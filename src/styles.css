@@ -3803,6 +3803,175 @@ code {
   line-height: 1.4;
 }
 
+.infra-tier-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.infra-tier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ae-bg-surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ae-border-subtle);
+  text-align: left;
+  transition: border-color 0.16s, background-color 0.16s, transform 0.14s, box-shadow 0.16s;
+}
+
+.infra-tier-btn:hover {
+  border-color: var(--ae-border-strong);
+  transform: translateY(-1px);
+}
+
+.infra-tier-btn.is-active {
+  border-color: rgba(139, 125, 255, 0.58);
+  background: linear-gradient(155deg, rgba(139, 125, 255, 0.15), color-mix(in srgb, var(--ae-bg-surface) 95%, transparent));
+  box-shadow: 0 0 0 1px rgba(139, 125, 255, 0.18), 0 10px 24px -12px rgba(139, 125, 255, 0.36);
+}
+
+.infra-tier-btn.is-enterprise.is-active {
+  border-color: rgba(245, 191, 66, 0.52);
+  background: linear-gradient(155deg, rgba(245, 191, 66, 0.12), color-mix(in srgb, var(--ae-bg-surface) 95%, transparent));
+  box-shadow: 0 0 0 1px rgba(245, 191, 66, 0.16), 0 10px 24px -12px rgba(245, 191, 66, 0.28);
+}
+
+.infra-tier-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.infra-tier-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ae-accent-primary);
+}
+
+.infra-tier-btn.is-enterprise .infra-tier-badge {
+  color: #f5bf42;
+}
+
+.infra-tier-soon {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #f5bf42;
+  background: rgba(245, 191, 66, 0.12);
+  border: 1px solid rgba(245, 191, 66, 0.3);
+}
+
+.infra-tier-btn strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ae-text-primary);
+}
+
+.infra-tier-sub {
+  font-size: 11px;
+  color: var(--ae-text-muted);
+}
+
+/* Tier 3: Enterprise Preview Card */
+.infra-ent-card {
+  min-height: 320px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    145deg,
+    rgba(245, 191, 66, 0.07),
+    color-mix(in srgb, var(--ae-bg-surface) 94%, transparent) 46%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px dashed rgba(245, 191, 66, 0.42);
+  box-shadow: var(--ae-shadow-frame);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.infra-ent-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.infra-ent-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f5bf42;
+  margin-bottom: 6px;
+}
+
+.infra-ent-head h3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ae-text-primary);
+  margin-bottom: 6px;
+}
+
+.infra-ent-head p {
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ae-text-secondary);
+}
+
+.infra-ent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.infra-ent-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--ae-bg-canvas);
+  border: 1px solid var(--ae-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.infra-ent-item strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ae-text-primary);
+}
+
+.infra-ent-item span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ae-text-secondary);
+}
+
+.infra-diagram.is-tier0 .infra-remote-col {
+  opacity: 0.62;
+  transition: opacity 0.2s ease;
+}
+
+.infra-diagram.is-tier0 .infra-remote-col:hover {
+  opacity: 0.92;
+}
+
 .infra-diagram {
   display: grid;
   grid-template-columns: minmax(0, 11fr) minmax(0, 3fr) minmax(0, 11fr);
@@ -6479,8 +6648,17 @@ code {
   .md-code-split,
   .stack-grid,
   .stack-towers,
-  .crate-list {
+  .crate-list,
+  .infra-ent-grid {
     grid-template-columns: 1fr;
+  }
+  .infra-tier-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .infra-ent-card {
+    padding: 20px;
+    min-height: auto;
   }
   /* Compact horizontal agent strip above chat in interactive hero preview */
   .md-sessions-col .md-col-head {
