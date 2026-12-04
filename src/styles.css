@@ -5193,6 +5193,407 @@ code {
 }
 
 /* ==========================================================================
+   Built on tmux — Direct CLI Control Section
+   ========================================================================== */
+.tmux-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  align-items: stretch;
+}
+
+.tmux-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tmux-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tmux-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #34d399;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+.tmux-eyebrow-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+}
+
+.tmux-eyebrow-sub {
+  font-size: 11px;
+  color: var(--ae-text-muted);
+}
+
+.tmux-lead {
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ae-text-secondary);
+}
+
+.tmux-code {
+  font-size: 0.9em;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.tmux-points {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tmux-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ae-bg-surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ae-border-subtle);
+}
+
+.tmux-point-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #34d399;
+}
+
+.tmux-point strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ae-text-primary);
+  margin-bottom: 3px;
+}
+
+.tmux-point p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ae-text-secondary);
+}
+
+/* Interactive tmux Terminal Window */
+.tmux-term {
+  background: #07080b;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ae-shadow-frame), 0 0 36px -14px rgba(52, 211, 153, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tmux-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--ae-bg-rail);
+  border-bottom: 1px solid var(--ae-border-subtle);
+}
+
+.tmux-term-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--ae-text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tmux-dots {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.tmux-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ae-border-strong);
+}
+
+.tmux-term-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tmux-cmd-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: var(--ae-text-secondary);
+  background: var(--ae-bg-surface);
+  border: 1px solid var(--ae-border-default);
+  transition: border-color 0.14s, color 0.14s, background-color 0.14s;
+}
+
+.tmux-cmd-btn:hover {
+  color: var(--ae-text-primary);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.tmux-cmd-btn--copy {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.tmux-session-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 14px;
+  background: rgba(16, 17, 22, 0.72);
+  border-bottom: 1px solid var(--ae-border-subtle);
+}
+
+.tmux-session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--ae-text-muted);
+  background: transparent;
+  border: 1px solid var(--ae-border-subtle);
+  transition: color 0.14s, border-color 0.14s, background-color 0.14s;
+}
+
+.tmux-session-pill:hover {
+  color: var(--ae-text-primary);
+  border-color: var(--ae-border-default);
+}
+
+.tmux-session-pill.is-active {
+  color: var(--ae-text-primary);
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.tmux-session-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ae-text-muted);
+}
+
+.tmux-session-pill i.is-live {
+  background: #34d399;
+}
+
+.tmux-panes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ae-term-fg);
+  overflow-x: auto;
+}
+
+.tmux-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tmux-pane-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--ae-text-muted);
+  margin-bottom: 4px;
+}
+
+.tmux-sync-tag {
+  color: #8b7dff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(139, 125, 255, 0.12);
+  border: 1px solid rgba(139, 125, 255, 0.28);
+}
+
+.tmux-pane-divider {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(52, 211, 153, 0.42) 0 6px,
+    transparent 6px 10px
+  );
+  margin: 4px 0;
+}
+
+.tmux-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tmux-line--dim {
+  color: var(--ae-text-muted);
+}
+
+.tmux-line--out {
+  color: var(--ae-text-secondary);
+}
+
+.tmux-line--ok {
+  color: #34d399;
+}
+
+.tmux-line--cmd,
+.tmux-line--prompt {
+  color: var(--ae-text-primary);
+}
+
+.tmux-ps1 {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.tmux-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-left: 2px;
+  background: #34d399;
+  animation: termBlink 1.1s steps(1) infinite;
+}
+
+@keyframes termBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.tmux-panes--ls {
+  justify-content: center;
+  gap: 8px;
+}
+
+.tmux-ls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--ae-border-subtle);
+  text-align: left;
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--ae-text-secondary);
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.tmux-ls-row:hover,
+.tmux-ls-row.is-selected {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--ae-text-primary);
+}
+
+.tmux-ls-name {
+  color: #34d399;
+  font-weight: 600;
+}
+
+.tmux-ls-meta {
+  flex: 1;
+  color: var(--ae-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tmux-ls-cta {
+  color: #34d399;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+.tmux-ls-cmd {
+  margin-top: 6px;
+}
+
+/* Iconic tmux green status bar */
+.tmux-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #164e39;
+  color: #d1fae5;
+  border-top: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.tmux-sb-left,
+.tmux-sb-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tmux-sb-session {
+  color: #34d399;
+}
+
+.tmux-sb-win {
+  opacity: 0.72;
+}
+
+.tmux-sb-win.is-active {
+  opacity: 1;
+  color: #ffffff;
+}
+
+/* ==========================================================================
    Open Source Section
    ========================================================================== */
 .oss-grid {
@@ -5704,6 +6105,7 @@ code {
   }
   .security-sync-grid,
   .wt-grid,
+  .tmux-grid,
   .oss-grid {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -5857,6 +6259,15 @@ code {
   .wt-notepad-foot {
     flex-wrap: wrap;
     row-gap: 4px;
+  }
+  .tmux-term-head {
+    flex-wrap: wrap;
+  }
+  .tmux-sb-right {
+    display: none;
+  }
+  .tmux-ls-meta {
+    display: none;
   }
 }
 

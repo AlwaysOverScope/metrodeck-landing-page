@@ -273,7 +273,7 @@ function mobileCurve(baseY) {
                   <MetroDeckLogo :size="20" />
                   <div>
                     <strong>MetroDeck App</strong>
-                    <span class="mono">Mobile UI</span>
+                    <span class="mono">Mobile App</span>
                   </div>
                 </div>
                 <span class="infra-tag mono">UI</span>

@@ -16,6 +16,10 @@ export const FAQ_ITEMS = [
     a: "MetroDeck supports Claude Code, Codex CLI, and Antigravity across four hosting providers: local bare-metal Linux, Docker/Podman, Proxmox VE KVM/Firecracker, and remote SSH over NetBird, Tailscale, or WireGuard VPNs.",
   },
   {
+    q: "Can I drop into a real terminal instead of using the UI?",
+    a: "Yes. Every agent session runs inside a real, detached tmux session. You can supervise from the desktop or mobile UI, or run tmux attach locally or over SSH any time for direct CLI control — and sessions keep running even across restarts.",
+  },
+  {
     q: "Is MetroDeck free and open source?",
     a: "Yes. MetroDeck is dual-licensed under MIT OR Apache-2.0 with no cloud lock-in or token markup. You bring your own agent subscriptions and host everything yourself across Desktop (Tauri v2), Android, and internal LAN web.",
   },
