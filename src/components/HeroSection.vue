@@ -14,7 +14,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
         </h1>
 
         <p class="hero-sub" data-rise style="--d: 70ms">
-          Sandboxed coding agents, homelab telemetry, and offline approvals.
+          Sandboxed coding agents, multi-project workspaces, and mobile control &mdash; self-hosted on your own machines.
         </p>
 
         <div class="hero-cta-row" data-rise style="--d: 130ms">

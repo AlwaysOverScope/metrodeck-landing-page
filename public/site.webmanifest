@@ -1,7 +1,7 @@
 {
   "name": "MetroDeck",
   "short_name": "MetroDeck",
-  "description": "Open-source, self-hosted Rust control plane for sandboxed AI agents, homelab telemetry, and offline-first approvals.",
+  "description": "Open-source, self-hosted Rust control plane for sandboxed coding agents, multi-project workspaces, and mobile control.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#060608",
