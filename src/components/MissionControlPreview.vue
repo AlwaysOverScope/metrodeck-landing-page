@@ -572,7 +572,10 @@ function onVmKeydown(e) {
             :key="item.key"
             type="button"
             class="md-rail-btn"
-            :class="{ 'is-active': activeTab === item.key }"
+            :class="{
+              'is-active': activeTab === item.key,
+              'md-rail-btn--desktop-only': item.key === 'terminals',
+            }"
             :data-mc-tab="item.key"
             :title="item.label"
             :aria-label="item.label"

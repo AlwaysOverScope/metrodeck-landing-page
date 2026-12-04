@@ -7221,41 +7221,43 @@ code {
   .infra-ent-head h3 {
     font-size: 19px;
   }
-  /* Compact horizontal agent strip above chat in interactive hero preview */
-  .md-sessions-col .md-col-head {
-    padding: 8px 12px;
+  /* Drastically simplified 1-tap mobile interactivity (no keyboard inputs or nested scroll traps) */
+  .md-sessions-col,
+  .md-rail-btn--desktop-only,
+  .md-project-meta,
+  .t3-composer-shell,
+  .md-file-list,
+  .wt-mode-toggle,
+  .wt-sel-secondary,
+  .wt-sel-divider,
+  .wt-sel-agents,
+  .wt-sel-kbd,
+  .tmux-chat-composer,
+  .cc-prompt-box,
+  .infra-toggle-btn {
+    display: none;
   }
-  .md-sessions-scroll {
-    display: flex;
-    flex-direction: row;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 8px;
-    padding: 0 12px 10px;
+  .md-work-shell--rich {
+    min-height: auto;
   }
-  .md-session-card {
-    flex: 0 0 210px;
-    min-width: 196px;
+  .md-icon-rail {
+    padding: 8px;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .md-rail-btn {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 12px;
   }
   .md-transcript--t3 {
-    max-height: 260px;
-    padding: 12px 14px;
+    max-height: none;
+    overflow: visible;
+    padding: 14px 14px 16px;
     gap: 12px;
   }
   .md-code-split {
     min-height: auto;
-  }
-  .md-file-list {
-    display: flex;
-    flex-direction: row;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px;
-    padding: 6px;
-  }
-  .md-file-row {
-    flex-shrink: 0;
-    white-space: nowrap;
   }
   .md-panel--rich {
     padding: 12px 14px;
@@ -7265,11 +7267,33 @@ code {
     flex-wrap: wrap;
     row-gap: 4px;
   }
-  .md-composer input,
-  .md-term-inline-input,
-  .wt-quick-note-input,
-  .wt-notepad-editor {
-    font-size: 16px;
+  .wt-selection-dock {
+    padding: 4px 14px 14px;
+  }
+  .wt-selection-bar {
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .wt-sel-primary {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+    border-radius: 999px;
+  }
+  .wt-notepad-foot span:last-child {
+    display: none;
+  }
+  .tmux-scroll-body {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .tmux-chat-view,
+  .tmux-ascii-view {
+    padding: 16px 14px;
   }
   .md-win-controls {
     display: none;
@@ -7441,20 +7465,6 @@ code {
   }
   .wt-selection-dock {
     padding: 2px 12px 12px;
-  }
-  .wt-selection-bar {
-    width: 100%;
-    justify-content: space-between;
-    border-radius: 12px;
-    padding: 6px;
-  }
-  .wt-sel-primary,
-  .wt-sel-secondary {
-    min-height: 32px;
-  }
-  .wt-sel-agent-btn {
-    width: 30px;
-    height: 30px;
   }
   .wt-db-head {
     flex-wrap: wrap;
