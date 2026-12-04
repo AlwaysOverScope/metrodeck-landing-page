@@ -1,79 +1,7 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref } from "vue";
 
-const SESSIONS = [
-  {
-    id: "claude",
-    win: "0:claude",
-    agent: "claude",
-    path: "~/contract-a",
-    branch: "feat/invoice-sync",
-    host: "homelab",
-    status: "running",
-    lines: [
-      { kind: "ok", text: "✓ Added UUIDv7 idempotency check in invoice.rs" },
-      { kind: "ok", text: "✓ 4 billing tests passed (0.42s)" },
-      { kind: "dim", text: "Waiting for next prompt — also live in MetroDeck UI" },
-    ],
-  },
-  {
-    id: "codex",
-    win: "1:codex",
-    agent: "codex",
-    path: "~/homelab-ops",
-    branch: "main",
-    host: "pve-01",
-    status: "idle",
-    lines: [
-      { kind: "ok", text: "✓ Verified Firecracker template vm-104" },
-      { kind: "ok", text: "✓ NetBird peer ACL rules up to date" },
-      { kind: "dim", text: "Idle — ready for direct CLI input" },
-    ],
-  },
-  {
-    id: "antigravity",
-    win: "2:agy",
-    agent: "antigravity",
-    path: "~/side-saas",
-    branch: "feat/mobile-offline",
-    host: "render-vm",
-    status: "running",
-    lines: [
-      { kind: "ok", text: "✓ Replayed 3 queued SQLite WAL mutations" },
-      { kind: "ok", text: "✓ Outbox flushed with 0 duplicate commits" },
-      { kind: "dim", text: "Synced with desktop & mobile app" },
-    ],
-  },
-];
-
-const activeSessionId = ref("claude");
-const isAttached = ref(true);
-const copiedCmd = ref(false);
-
-const activeSession = computed(
-  () => SESSIONS.find((s) => s.id === activeSessionId.value) || SESSIONS[0]
-);
-
-const attachCmd = computed(() => `tmux attach -t ${activeSession.value.id}`);
-
-function selectSession(id) {
-  activeSessionId.value = id;
-  isAttached.value = true;
-}
-
-function toggleAttach() {
-  isAttached.value = !isAttached.value;
-}
-
-function copyAttachCmd() {
-  if (typeof navigator !== "undefined" && navigator.clipboard) {
-    navigator.clipboard.writeText(attachCmd.value).catch(() => {});
-  }
-  copiedCmd.value = true;
-  setTimeout(() => {
-    copiedCmd.value = false;
-  }, 1500);
-}
+const viewMode = ref("cli"); // "cli" | "chat"
 </script>
 
 <template>
@@ -96,8 +24,8 @@ function copyAttachCmd() {
 
           <p class="tmux-lead">
             MetroDeck doesn&rsquo;t trap your agents inside a proprietary wrapper. Every agent runs in a real, detached
-            <code class="tmux-code mono">tmux</code> session &mdash; use the UI when you want visual clarity, or attach
-            straight from your terminal for direct CLI control.
+            <code class="tmux-code mono">tmux</code> session &mdash; toggle between clean chat and the raw CLI whenever
+            you want direct control.
           </p>
 
           <div class="tmux-points">
@@ -110,7 +38,7 @@ function copyAttachCmd() {
               </span>
               <div>
                 <strong>Instant direct CLI takeover</strong>
-                <p>Run <code class="tmux-code mono">tmux attach</code> locally or over SSH to type straight into any agent or open a split pane alongside it.</p>
+                <p>Flip from Chat to the live <code class="tmux-code mono">tmux</code> pane inside the app, or run <code class="tmux-code mono">tmux attach</code> over SSH.</p>
               </div>
             </div>
 
@@ -138,108 +66,137 @@ function copyAttachCmd() {
                 </svg>
               </span>
               <div>
-                <strong>UI and CLI stay in sync</strong>
-                <p>Steer from your phone or desktop UI, then drop into raw terminal keybindings whenever you want hands-on debugging.</p>
+                <strong>Same session, both views</strong>
+                <p>Steer from your phone or desktop Chat UI, then drop straight into Claude Code&rsquo;s native terminal without missing a beat.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Clean, Spacious tmux Terminal Preview -->
-        <div class="tmux-term" role="region" aria-label="Interactive tmux session preview">
+        <!-- Right Column: Interactive Chat <-> Claude Code ASCII Terminal Toggle -->
+        <div
+          class="tmux-term"
+          :class="{ 'is-chat-mode': viewMode === 'chat' }"
+          role="region"
+          aria-label="Toggle between Chat UI and Claude Code tmux terminal"
+        >
           <div class="tmux-term-head">
             <div class="tmux-term-title mono">
-              <span class="tmux-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>{{ activeSession.host }} &mdash; tmux</span>
+              <span class="tmux-claude-dot" aria-hidden="true"></span>
+              <span>Claude Code</span>
+              <span class="tmux-term-sub">~/contract-a</span>
             </div>
 
-            <div class="tmux-term-actions mono">
-              <button type="button" class="tmux-cmd-btn" @click="toggleAttach">
-                {{ isAttached ? "Detach" : "Attach" }}
+            <div class="tmux-mode-toggle mono" role="tablist" aria-label="Switch session view">
+              <button
+                type="button"
+                role="tab"
+                id="tmux-mode-chat"
+                class="tmux-mode-btn"
+                :class="{ 'is-active': viewMode === 'chat' }"
+                :aria-selected="viewMode === 'chat'"
+                @click="viewMode = 'chat'"
+              >
+                Chat
               </button>
               <button
                 type="button"
-                class="tmux-cmd-btn tmux-cmd-btn--copy"
-                :title="`Copy ${attachCmd}`"
-                @click="copyAttachCmd"
+                role="tab"
+                id="tmux-mode-cli"
+                class="tmux-mode-btn"
+                :class="{ 'is-active': viewMode === 'cli' }"
+                :aria-selected="viewMode === 'cli'"
+                @click="viewMode = 'cli'"
               >
-                {{ copiedCmd ? "Copied" : "Copy" }}
+                tmux CLI
               </button>
             </div>
           </div>
 
-          <!-- Attached View: Clean single-pane output -->
-          <div v-if="isAttached" class="tmux-screen mono">
-            <div class="tmux-cmd-line">
-              <span class="tmux-ps1">$</span> {{ attachCmd }}
-            </div>
+          <Transition name="tmux-view" mode="out-in">
+            <!-- View A: MetroDeck Clean Chat UI -->
+            <div v-if="viewMode === 'chat'" key="chat" class="tmux-chat-view">
+              <div class="tmux-chat-messages">
+                <div class="tmux-chat-user">
+                  Guard invoice.send against duplicate retries on dropped connections.
+                </div>
 
-            <div class="tmux-session-meta">
-              <strong>{{ activeSession.agent }}</strong>
-              <span>{{ activeSession.path }}</span>
-              <span class="tmux-branch">{{ activeSession.branch }}</span>
-            </div>
+                <div class="tmux-chat-agent">
+                  <div class="tmux-chat-worklog mono">
+                    <span class="tmux-worklog-dot" aria-hidden="true"></span>
+                    <span>Worked &middot; 2 tool calls</span>
+                    <span class="tmux-worklog-meta">invoice.rs &middot; cargo test</span>
+                  </div>
+                  <p>
+                    Added a UUIDv7 SQLite ledger check in <code class="tmux-inline-path mono">crates/billing/src/invoice.rs</code>
+                    so retried approvals never double-execute. All 4 billing tests pass.
+                  </p>
+                </div>
+              </div>
 
-            <div class="tmux-output-lines">
-              <div
-                v-for="(line, idx) in activeSession.lines"
-                :key="idx"
-                class="tmux-line"
-                :class="`tmux-line--${line.kind}`"
-              >
-                {{ line.text }}
+              <div class="tmux-chat-composer">
+                <span class="tmux-chat-placeholder">Message Claude Code…</span>
+                <span class="tmux-chat-sync mono">Synced with tmux 0:claude</span>
               </div>
             </div>
 
-            <div class="tmux-prompt-line">
-              <span class="tmux-ps1">❯</span>
-              <span class="tmux-cursor" aria-hidden="true"></span>
+            <!-- View B: Authentic ASCII-Drawn Claude Code Terminal in tmux -->
+            <div v-else key="cli" class="tmux-ascii-view mono">
+              <div class="cc-banner">
+                <pre class="cc-mascot" aria-hidden="true"> ▐▛███▜▌
+▝▜█████▛▘
+  ▘▘ ▝▝</pre>
+                <div class="cc-banner-meta">
+                  <div class="cc-banner-title">Claude Code <span>v2.1</span></div>
+                  <div class="cc-banner-sub">Sonnet 4 &middot; ~/contract-a (feat/invoice-sync)</div>
+                </div>
+              </div>
+
+              <div class="cc-user-line">
+                <span class="cc-gt">&gt;</span> Guard invoice.send against duplicate retries on dropped connections.
+              </div>
+
+              <div class="cc-tool-block">
+                <div class="cc-tool-row">
+                  <span class="cc-bullet">●</span>
+                  <strong>Update</strong>(crates/billing/src/invoice.rs)
+                </div>
+                <div class="cc-tree">⎿  Added UUIDv7 ledger guard (+14 -2)</div>
+
+                <div class="cc-tool-row">
+                  <span class="cc-bullet">●</span>
+                  <strong>Bash</strong>(cargo test -p billing)
+                </div>
+                <div class="cc-tree cc-tree--ok">⎿  ok &middot; 4 passed; 0 failed (0.42s)</div>
+              </div>
+
+              <div class="cc-reply">
+                <span class="cc-bullet cc-bullet--reply">●</span>
+                <span>Added a UUIDv7 SQLite ledger check in invoice.rs &mdash; all 4 billing tests pass.</span>
+              </div>
+
+              <div class="cc-prompt-box">
+                <span class="cc-prompt-chevron">❯</span>
+                <span class="tmux-cursor" aria-hidden="true"></span>
+                <span class="cc-prompt-hint">? for shortcuts</span>
+              </div>
             </div>
-          </div>
+          </Transition>
 
-          <!-- Detached View: Clean tmux ls list -->
-          <div v-else class="tmux-screen tmux-screen--ls mono">
-            <div class="tmux-cmd-line"><span class="tmux-ps1">$</span> tmux ls</div>
-
-            <div class="tmux-ls-list">
-              <button
-                v-for="s in SESSIONS"
-                :key="s.id"
-                type="button"
-                class="tmux-ls-row"
-                :class="{ 'is-selected': activeSessionId === s.id }"
-                @click="selectSession(s.id)"
-              >
-                <span class="tmux-ls-name">{{ s.id }}</span>
-                <span class="tmux-ls-meta">{{ s.status }} &middot; {{ s.host }}</span>
-                <span class="tmux-ls-cta">attach →</span>
-              </button>
-            </div>
-
-            <div class="tmux-prompt-line">
-              <span class="tmux-ps1">$</span> {{ attachCmd }}<span class="tmux-cursor" aria-hidden="true"></span>
-            </div>
-          </div>
-
-          <!-- Iconic tmux Green Status Bar (clickable window switcher) -->
-          <div class="tmux-statusbar mono" role="tablist" aria-label="Switch tmux window">
+          <!-- Iconic tmux green status bar (visible in CLI mode; subtle footer in Chat mode) -->
+          <div class="tmux-statusbar mono" :class="{ 'is-chat-foot': viewMode === 'chat' }">
             <div class="tmux-sb-left">
-              <span class="tmux-sb-session">[metrodeck]</span>
-              <button
-                v-for="s in SESSIONS"
-                :key="s.id"
-                type="button"
-                role="tab"
-                class="tmux-sb-win"
-                :class="{ 'is-active': activeSessionId === s.id }"
-                :aria-selected="activeSessionId === s.id"
-                @click="selectSession(s.id)"
-              >
-                {{ s.win }}{{ activeSessionId === s.id ? "*" : "" }}
-              </button>
+              <template v-if="viewMode === 'cli'">
+                <span class="tmux-sb-session">[metrodeck]</span>
+                <span class="tmux-sb-win is-active">0:claude*</span>
+                <span class="tmux-sb-win">1:shell-</span>
+              </template>
+              <template v-else>
+                <span>Backing session: tmux attach -t claude</span>
+              </template>
             </div>
             <div class="tmux-sb-right">
-              <span>{{ activeSession.host }}</span>
+              <span>homelab</span>
             </div>
           </div>
         </div>
