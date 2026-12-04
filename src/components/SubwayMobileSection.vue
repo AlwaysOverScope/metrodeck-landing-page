@@ -62,27 +62,21 @@ const signalLabel = computed(() => {
 const phoneStatus = computed(() => {
   if (syncPhase.value === "tunnel") {
     return {
-      pillCls: "pill--warn",
-      pill: "Offline",
-      title: "Queued locally",
-      sub: "Prompts saved in outbox",
+      title: "Offline",
+      sub: "Queued locally",
       dotCls: "is-warn",
     };
   }
   if (syncPhase.value === "choppy") {
     return {
-      pillCls: "pill--voice",
-      pill: "Retrying",
-      title: "Safe retry",
-      sub: "No duplicate sends",
+      title: "Retrying",
+      sub: "Safe retry",
       dotCls: "is-voice",
     };
   }
   return {
-    pillCls: "pill--ok",
-    pill: "Connected",
-    title: "Live sync",
-    sub: "Agents & approvals ready",
+    title: "Connected",
+    sub: "Live sync",
     dotCls: "is-ok",
   };
 });
@@ -133,12 +127,6 @@ const phoneStatus = computed(() => {
               <div class="train-window">
                 <div class="train-phone train-phone--minimal">
                   <div class="train-phone-notch" aria-hidden="true"></div>
-                  <div class="train-phone-status mono">
-                    <span>MetroDeck</span>
-                    <span id="phone-sync-pill" class="pill train-phone-pill" :class="phoneStatus.pillCls">
-                      {{ phoneStatus.pill }}
-                    </span>
-                  </div>
 
                   <div class="train-phone-screen-body">
                     <span class="train-phone-orb" :class="phoneStatus.dotCls" aria-hidden="true"></span>
@@ -234,10 +222,10 @@ const phoneStatus = computed(() => {
               <strong>Built for choppy subway signal</strong>
             </div>
             <div class="subway-step">
-              <strong>Never double-sends on retry</strong>
+              <strong>Keeps app state intact &mdash; no duplicate sends on retry</strong>
             </div>
             <div class="subway-step">
-              <strong>Catches up the instant signal returns</strong>
+              <strong>Catches up cleanly the instant signal returns</strong>
             </div>
           </div>
         </div>

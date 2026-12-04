@@ -12,6 +12,7 @@ import ProvidersGrid from "./components/ProvidersGrid.vue";
 import QuickstartSection from "./components/QuickstartSection.vue";
 import SecretsSyncSection from "./components/SecretsSyncSection.vue";
 import OpenSourceSection from "./components/OpenSourceSection.vue";
+import ComingSoonSection from "./components/ComingSoonSection.vue";
 import FaqSection from "./components/FaqSection.vue";
 import CtaFooter from "./components/CtaFooter.vue";
 
@@ -119,6 +120,7 @@ onUnmounted(() => {
       <TrustBoundarySection />
       <SecretsSyncSection />
       <OpenSourceSection />
+      <ComingSoonSection />
       <FaqSection />
       <CtaFooter />
     </main>
