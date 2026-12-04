@@ -568,7 +568,8 @@ onBeforeUnmount(() => {
                     type="button"
                     class="wt-sel-primary"
                     :title="`Send highlight to ${activeAgent.name} (⌘↵)`"
-                    @mousedown.prevent="dispatchSelection(activeAgentId)"
+                    @mousedown.prevent
+                    @click="dispatchSelection(activeAgentId)"
                   >
                     <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
                       <path
@@ -586,7 +587,8 @@ onBeforeUnmount(() => {
                     type="button"
                     class="wt-sel-secondary"
                     title="Add an extra instruction before sending"
-                    @mousedown.prevent="openQuickNote"
+                    @mousedown.prevent
+                    @click="openQuickNote"
                   >
                     <span>+ Note</span>
                   </button>
@@ -602,7 +604,8 @@ onBeforeUnmount(() => {
                       :class="{ 'is-active': activeAgentId === ag.id }"
                       :style="{ '--ag-color': ag.color }"
                       :title="`Send to ${ag.name}`"
-                      @mousedown.prevent="dispatchSelection(ag.id)"
+                      @mousedown.prevent
+                      @click="dispatchSelection(ag.id)"
                     >
                       <!-- Claude Starburst -->
                       <svg v-if="ag.id === 'claude'" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">

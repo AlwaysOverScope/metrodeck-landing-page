@@ -114,7 +114,7 @@ function mobileCurve(baseY) {
         </div>
 
         <!-- Core Headers -->
-        <div class="infra-col-head" :class="{ 'is-dimmed': mobileAdded }">
+        <div class="infra-col-head infra-col-head--computer" :class="{ 'is-dimmed': mobileAdded }">
           <span class="infra-col-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
               <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -129,7 +129,7 @@ function mobileCurve(baseY) {
           <span class="infra-col-sub mono">NETWORK / VPN</span>
         </div>
 
-        <div class="infra-col-head">
+        <div class="infra-col-head infra-col-head--remote">
           <span class="infra-col-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
               <rect x="3" y="4" width="18" height="6" rx="1.5" />

@@ -23,6 +23,13 @@ function snapSectionsToGrid() {
   if (isSnapping) return;
   const main = document.getElementById("top");
   if (!main) return;
+  if (window.innerWidth <= 900) {
+    for (const el of Array.from(main.children)) {
+      if (el.style.paddingBottom) el.style.paddingBottom = "";
+      delete el.dataset.basePb;
+    }
+    return;
+  }
   isSnapping = true;
   try {
     const blocks = Array.from(main.children).filter(

@@ -225,7 +225,7 @@ const phoneStatus = computed(() => {
           </div>
         </div>
 
-        <div>
+        <div class="subway-copy-col">
           <div class="section-head" style="margin-bottom: 20px">
             <h2>Develop on the go, with your phone.</h2>
           </div>

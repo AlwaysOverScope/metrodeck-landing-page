@@ -559,6 +559,7 @@ function onVmKeydown(e) {
               <rect x="2.5" y="2.5" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.4" opacity="0.5" />
             </svg>
 
+            <span class="md-rail-label">{{ item.label }}</span>
             <span v-if="item.badge > 0" class="md-rail-badge mono">{{ item.badge }}</span>
           </button>
         </aside>

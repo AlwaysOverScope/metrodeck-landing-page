@@ -7,7 +7,18 @@ const { os, href, assetName, releaseTag, isDirectDownload } = useReleaseDownload
 
 const isScrolled = ref(false);
 const showNavDownload = ref(false);
+const mobileMenuOpen = ref(false);
 const navDownloadRef = ref(null);
+
+function closeMobileMenu() {
+  mobileMenuOpen.value = false;
+}
+
+function onNavKeydown(e) {
+  if (e.key === "Escape" && mobileMenuOpen.value) {
+    mobileMenuOpen.value = false;
+  }
+}
 
 let lastHeroRect = null;
 
@@ -58,12 +69,14 @@ watch(showNavDownload, async (visible) => {
 onMounted(() => {
   window.addEventListener("scroll", updateScrollState, { passive: true });
   window.addEventListener("resize", updateScrollState, { passive: true });
+  window.addEventListener("keydown", onNavKeydown);
   updateScrollState();
 });
 
 onUnmounted(() => {
   window.removeEventListener("scroll", updateScrollState);
   window.removeEventListener("resize", updateScrollState);
+  window.removeEventListener("keydown", onNavKeydown);
 });
 </script>
 
@@ -122,7 +135,37 @@ onUnmounted(() => {
           </svg>
           <span>GitHub</span>
         </a>
+
+        <button
+          type="button"
+          class="nav-menu-btn"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="nav-mobile-drawer"
+          aria-label="Toggle navigation menu"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+        >
+          <svg v-if="!mobileMenuOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
       </div>
+    </div>
+
+    <div v-if="mobileMenuOpen" id="nav-mobile-drawer" class="nav-mobile-drawer">
+      <a class="nav-mobile-link" href="#mission-control" @click="closeMobileMenu">Workspace</a>
+      <a class="nav-mobile-link" href="#trust-boundary" @click="closeMobileMenu">Safety</a>
+      <a class="nav-mobile-link" href="#workspace-tools" @click="closeMobileMenu">Spec Notepad</a>
+      <a class="nav-mobile-link" href="#tmux" @click="closeMobileMenu">Tmux</a>
+      <a class="nav-mobile-link" href="#subway-mode" @click="closeMobileMenu">Mobile</a>
+      <a class="nav-mobile-link" href="#providers" @click="closeMobileMenu">Hosting</a>
+      <a class="nav-mobile-link" href="#quickstart" @click="closeMobileMenu">Self-Hosted</a>
+      <a class="nav-mobile-link" href="#faq" @click="closeMobileMenu">FAQ</a>
     </div>
   </nav>
 </template>
