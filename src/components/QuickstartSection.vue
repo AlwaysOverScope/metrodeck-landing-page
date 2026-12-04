@@ -68,9 +68,9 @@ function toggleAllVms() {
 
 // Exact 48px-grid-locked geometry:
 // - Normal mode (11 | 3 | 11 = 25 cells, height 288px)
-// - Mobile mode (4 | 2 | 8 | 3 | 8 = 25 cells, height 480px)
-const bridgeHeight = computed(() => (mobileAdded.value ? 480 : 288));
-const remoteShiftY = computed(() => (mobileAdded.value ? 96 : 0));
+// - Mobile mode (4 | 2 | 8 | 3 | 8 = 25 cells, height 432px)
+const bridgeHeight = computed(() => (mobileAdded.value ? 432 : 288));
+const remoteShiftY = computed(() => (mobileAdded.value ? 72 : 0));
 
 function computerCurve(baseY) {
   const ty = baseY + remoteShiftY.value;
@@ -80,7 +80,7 @@ function computerCurve(baseY) {
 
 function mobileCurve(baseY) {
   const ty = baseY + remoteShiftY.value;
-  return `M 0 408 C 68 408, 76 ${ty}, 144 ${ty}`;
+  return `M 0 384 C 68 384, 76 ${ty}, 144 ${ty}`;
 }
 </script>
 
@@ -170,15 +170,15 @@ function mobileCurve(baseY) {
         </div>
 
         <div v-if="mobileAdded" class="infra-bridge infra-bridge--left" aria-hidden="true">
-          <svg class="infra-bridge-svg" viewBox="0 0 96 480" preserveAspectRatio="none">
+          <svg class="infra-bridge-svg" viewBox="0 0 96 432" preserveAspectRatio="none">
             <path
-              d="M 0 240 C 48 240, 48 144, 96 144"
+              d="M 0 216 C 48 216, 48 144, 96 144"
               class="infra-curve is-dimmed"
               fill="none"
               vector-effect="non-scaling-stroke"
             />
             <path
-              d="M 0 240 C 48 240, 48 408, 96 408"
+              d="M 0 216 C 48 216, 48 384, 96 384"
               class="infra-curve is-connected"
               style="--curve-color: #34D399"
               fill="none"
@@ -252,33 +252,34 @@ function mobileCurve(baseY) {
             </div>
           </div>
 
-          <div v-if="mobileAdded" class="infra-mobile-card">
-            <span class="infra-mobile-left-port" aria-hidden="true"></span>
-
-            <div class="infra-mobile-top">
-              <div class="infra-node-main">
-                <span class="infra-icon infra-icon--mobile" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="6" y="2" width="12" height="20" rx="2.5" />
-                    <line x1="11" y1="18" x2="13" y2="18" />
-                  </svg>
-                </span>
-                <div>
-                  <strong>Your Phone</strong>
-                  <span class="mono">Independent of your laptop</span>
-                </div>
-              </div>
+          <template v-if="mobileAdded">
+            <div class="infra-col-head infra-phone-head">
+              <span class="infra-col-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                  <line x1="11" y1="18" x2="13" y2="18" />
+                </svg>
+                Your Phone
+              </span>
               <span class="pill pill--ok">Paired</span>
             </div>
 
-            <div class="infra-conn-pills infra-conn-pills--row mono">
-              <span class="infra-conn-pill"><i style="background:#34D399"></i>Data Sync</span>
-              <span class="infra-conn-pill"><i style="background:#58B4FF"></i>Direct VPN</span>
-              <span class="infra-conn-pill"><i style="background:#8B7DFF"></i>Offline outbox</span>
-            </div>
+            <div class="infra-mobile-card">
+              <span class="infra-mobile-left-port" aria-hidden="true"></span>
+              <span class="infra-mobile-right-port" aria-hidden="true"></span>
 
-            <span class="infra-mobile-right-port" aria-hidden="true"></span>
-          </div>
+              <div class="infra-node infra-node--ui">
+                <div class="infra-node-main">
+                  <MetroDeckLogo :size="20" />
+                  <div>
+                    <strong>MetroDeck App</strong>
+                    <span class="mono">Mobile UI</span>
+                  </div>
+                </div>
+                <span class="infra-tag mono">UI</span>
+              </div>
+            </div>
+          </template>
         </div>
 
         <!-- Right Bridge: Network / VPN lines into Other Machines -->

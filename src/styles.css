@@ -3648,7 +3648,7 @@ code {
 }
 
 .infra-datasync-wrap {
-  padding-top: 144px;
+  padding-top: 120px;
 }
 
 .infra-datasync-card {
@@ -3854,7 +3854,13 @@ code {
 .infra-left-stack {
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 0;
+}
+
+.infra-phone-head {
+  height: 48px;
+  align-items: flex-end;
+  padding-bottom: 10px;
 }
 
 .infra-host-box {
@@ -4087,7 +4093,7 @@ code {
 }
 
 .infra-remote-wrap.is-centered-between {
-  padding-top: 96px;
+  padding-top: 72px;
 }
 
 .infra-remote-col {
@@ -4234,7 +4240,7 @@ code {
 
 .infra-mobile-card {
   position: relative;
-  height: 144px;
+  height: 96px;
   justify-content: center;
   background: color-mix(in srgb, var(--ae-bg-surface) 92%, transparent);
   backdrop-filter: blur(10px);
