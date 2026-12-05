@@ -2,40 +2,51 @@ import { ref, onMounted } from "vue";
 
 const REPO = "AlwaysOverScope/metrodeck";
 const RELEASES_FALLBACK_PAGE = `https://github.com/${REPO}/releases/latest`;
-const RELEASES_DOWNLOAD_PREFIX = `/${REPO}/releases/download/`;
-const RELEASES_PAGE_PREFIX = `/${REPO}/releases/`;
+const RELEASE_DOWNLOAD_PATH_RE = new RegExp(
+  `^/${REPO}/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`
+);
+const RELEASE_PAGE_PATH_RE = new RegExp(
+  `^/${REPO}/releases(?:/tag/[A-Za-z0-9._-]+)?$`
+);
+const UNSAFE_PATH_CHARS_RE = /%2e|%2f|%5c|\\/i;
 const RELEASES_LIST_API = `https://api.github.com/repos/${REPO}/releases?per_page=25`;
 const RELEASES_LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 
-export function isValidDownloadUrl(url) {
-  if (typeof url !== "string" || !url.trim()) return false;
+function validateGithubReleaseUrl(url, pathRegex) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes("?") || trimmed.includes("#")) return false;
+  if (UNSAFE_PATH_CHARS_RE.test(trimmed)) return false;
   try {
-    const u = new URL(url);
+    const u = new URL(trimmed);
     if (u.protocol !== "https:" || u.hostname !== "github.com") return false;
-    if (u.username || u.password || u.port) return false;
-    if (!u.pathname.startsWith(RELEASES_DOWNLOAD_PREFIX)) return false;
-    if (u.pathname.length <= RELEASES_DOWNLOAD_PREFIX.length) return false;
-    if (u.pathname.includes("..")) return false;
-    return true;
+    if (u.username || u.password || u.port || u.search || u.hash) return false;
+    if (UNSAFE_PATH_CHARS_RE.test(u.pathname)) return false;
+    const decodedPath = decodeURIComponent(u.pathname);
+    if (
+      u.pathname.includes("..") ||
+      decodedPath.includes("..") ||
+      decodedPath.includes("\\") ||
+      decodedPath.split("/").includes(".")
+    ) {
+      return false;
+    }
+    return pathRegex.test(u.pathname) && pathRegex.test(decodedPath);
   } catch {
     return false;
   }
 }
 
-export function isValidReleasePageUrl(url) {
-  if (typeof url !== "string" || !url.trim()) return false;
-  try {
-    const u = new URL(url);
-    if (u.protocol !== "https:" || u.hostname !== "github.com") return false;
-    if (u.username || u.password || u.port) return false;
-    if (!u.pathname.startsWith(RELEASES_PAGE_PREFIX)) return false;
-    if (u.pathname.length <= RELEASES_PAGE_PREFIX.length) return false;
-    if (u.pathname.includes("..")) return false;
-    return true;
-  } catch {
-    return false;
-  }
+export function isValidDownloadUrl(url) {
+  return validateGithubReleaseUrl(url, RELEASE_DOWNLOAD_PATH_RE);
 }
+
+export function isValidReleasePageUrl(url) {
+  return validateGithubReleaseUrl(url, RELEASE_PAGE_PATH_RE);
+}
+
+export const isTrustedReleaseDownloadUrl = isValidDownloadUrl;
+export const isTrustedReleasePageUrl = isValidReleasePageUrl;
 
 let cachedReleasesPromise = null;
 
@@ -130,6 +141,18 @@ export function detectPlatform(ua = "", platformHint = "") {
   return { os: "unknown", arch: "x86_64" };
 }
 
+export function pickChecksumsAsset(assets) {
+  if (!Array.isArray(assets) || assets.length === 0) return null;
+  return (
+    assets.find(
+      (a) =>
+        a &&
+        a.name === "SHA256SUMS.txt" &&
+        isValidDownloadUrl(a.browser_download_url)
+    ) || null
+  );
+}
+
 export function pickInstallerAsset(assets, { os, arch }) {
   if (!Array.isArray(assets) || assets.length === 0) return null;
   const valid = assets.filter(
@@ -206,6 +229,7 @@ export function useReleaseDownload() {
   const releaseTag = ref("");
   const rawTag = ref("");
   const isDirectDownload = ref(false);
+  const checksumsUrl = ref("");
 
   onMounted(async () => {
     const detected = detectPlatform(
@@ -243,6 +267,8 @@ export function useReleaseDownload() {
         rawTag.value = rel.tag_name || "";
         releaseTag.value = normalizeDisplayTag(rel.tag_name || "");
         isDirectDownload.value = true;
+        const checksumsAsset = pickChecksumsAsset(rel.assets || []);
+        checksumsUrl.value = checksumsAsset ? checksumsAsset.browser_download_url : "";
         return;
       }
     }
@@ -251,6 +277,8 @@ export function useReleaseDownload() {
       rawTag.value = primaryRelease.tag_name || "";
       releaseTag.value = normalizeDisplayTag(primaryRelease.tag_name || "");
       href.value = safeReleasePage;
+      const checksumsAsset = pickChecksumsAsset(primaryRelease.assets || []);
+      checksumsUrl.value = checksumsAsset ? checksumsAsset.browser_download_url : "";
     }
   });
 
@@ -263,6 +291,7 @@ export function useReleaseDownload() {
     rawTag,
     isDirectDownload,
     releasesPage,
+    checksumsUrl,
   };
 }
 
@@ -272,6 +301,7 @@ export function usePlatformDownloads() {
     assetName: "",
     releaseTag: "",
     isDirect: false,
+    checksumsUrl: "",
   });
 
   const downloads = ref({
@@ -299,6 +329,9 @@ export function usePlatformDownloads() {
       : RELEASES_FALLBACK_PAGE;
     const fallbackTag = primaryRelease ? normalizeDisplayTag(primaryRelease.tag_name || "") : "";
 
+    const primaryChecksums = pickChecksumsAsset(primaryRelease?.assets || []);
+    const fallbackChecksumsUrl = primaryChecksums ? primaryChecksums.browser_download_url : "";
+
     const next = {};
     for (const platId of ["win", "mac", "linux", "android"]) {
       let resolved = {
@@ -306,6 +339,7 @@ export function usePlatformDownloads() {
         assetName: "",
         releaseTag: fallbackTag,
         isDirect: false,
+        checksumsUrl: fallbackChecksumsUrl,
       };
 
       for (const rel of candidates) {
@@ -314,11 +348,13 @@ export function usePlatformDownloads() {
           arch: platId === "mac" || platId === "android" ? "aarch64" : "x86_64",
         });
         if (asset && isValidDownloadUrl(asset.browser_download_url)) {
+          const relChecksums = pickChecksumsAsset(rel.assets || []);
           resolved = {
             href: asset.browser_download_url,
             assetName: asset.name,
             releaseTag: normalizeDisplayTag(rel.tag_name || ""),
             isDirect: true,
+            checksumsUrl: relChecksums ? relChecksums.browser_download_url : "",
           };
           break;
         }

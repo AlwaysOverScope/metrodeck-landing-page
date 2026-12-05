@@ -6,6 +6,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(__dirname, "..");
 const distDir = path.join(siteRoot, "dist");
 const ssrDir = path.join(siteRoot, "dist-ssr");
+const pkg = JSON.parse(fs.readFileSync(path.join(siteRoot, "package.json"), "utf-8"));
+const softwareVersion =
+  typeof pkg.version === "string" && pkg.version.trim() ? pkg.version.trim() : "0.0.0";
 
 // Use custom domain SITE_URL if set, otherwise Cloudflare Pages URL, otherwise default canonical
 const rawSiteUrl =
@@ -34,7 +37,7 @@ function validateSiteUrl(raw) {
   return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
 }
 
-function safeJsonLd(obj) {
+function safeJsonLdStringify(obj) {
   return JSON.stringify(obj)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -78,7 +81,7 @@ function buildJsonLd(url, faqItems) {
       codeRepository: "https://github.com/AlwaysOverScope/metrodeck",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux, macOS, Windows, Android, Web",
-      softwareVersion: "0.2.0",
+      softwareVersion,
       license: [
         "https://opensource.org/license/mit",
         "https://opensource.org/license/apache-2-0",
@@ -114,7 +117,7 @@ function buildJsonLd(url, faqItems) {
     },
   ];
 
-  return safeJsonLd({ "@context": "https://schema.org", "@graph": graph });
+  return safeJsonLdStringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
 async function run() {
@@ -138,7 +141,7 @@ async function run() {
   for (const [routePath, meta] of Object.entries(legalDocs || {})) {
     const { html: routeHtml } = await render(routePath);
     const canonical = `${siteUrl}${routePath}`;
-    const routeJsonLd = safeJsonLd({
+    const routeJsonLd = safeJsonLdStringify({
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: meta.title,
