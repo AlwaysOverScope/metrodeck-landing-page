@@ -56,6 +56,16 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
           DEV build for macOS: on first launch, open System Settings &rarr; Privacy &amp; Security and click
           <strong>Open Anyway</strong>.
         </p>
+        <p v-else-if="os === 'linux'" class="hero-dev-note" data-rise style="--d: 160ms">
+          DEV build for Linux: mark the AppImage executable (<code class="mono">chmod +x</code>) to run, or grab the
+          <code class="mono">.deb</code> on Releases.
+        </p>
+        <p v-else-if="os === 'android'" class="hero-dev-note" data-rise style="--d: 160ms">
+          DEV build for Android: sideload the APK by allowing installs from unknown sources.
+        </p>
+        <p v-else-if="os === 'ios'" class="hero-dev-note" data-rise style="--d: 160ms">
+          iPhone app coming soon &mdash; desktop and Android DEV builds are available on Releases.
+        </p>
       </div>
 
       <div id="mission-control" class="hero-shot-wrap" data-rise style="--d: 200ms">

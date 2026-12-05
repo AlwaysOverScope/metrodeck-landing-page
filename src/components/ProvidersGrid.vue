@@ -16,9 +16,9 @@ onMounted(() => {
 const PLATFORMS = [
   { id: "win", name: "Windows", available: true },
   { id: "mac", name: "macOS", available: true },
-  { id: "linux", name: "Linux", available: false },
-  { id: "android", name: "Android", available: false },
-  { id: "web", name: "Web / LAN", available: false },
+  { id: "linux", name: "Linux", available: true },
+  { id: "android", name: "Android", available: true },
+  { id: "ios", name: "iPhone", available: false },
 ];
 
 const AGENTS = [
@@ -137,10 +137,11 @@ const HOSTS = [
                   <circle cx="9.5" cy="12" r="0.8" fill="currentColor" stroke="none" />
                   <circle cx="14.5" cy="12" r="0.8" fill="currentColor" stroke="none" />
                 </svg>
-                <!-- Web / LAN -->
+                <!-- iPhone -->
                 <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                  <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+                  <line x1="10.5" y1="5.5" x2="13.5" y2="5.5" />
+                  <circle cx="12" cy="18.25" r="0.8" fill="currentColor" stroke="none" />
                 </svg>
               </span>
 
