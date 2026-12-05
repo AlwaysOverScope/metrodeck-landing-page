@@ -13,7 +13,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
         </h1>
 
         <p class="hero-sub" data-rise style="--d: 70ms">
-          Sandboxed coding agents, multi-project workspaces, and mobile control, self-hosted on your own machines.
+          More than just an ADE. Sandboxed coding agents, multi-project workspaces, and mobile control, self-hosted on your own machines.
         </p>
 
         <div class="hero-cta-row" data-rise style="--d: 130ms">
