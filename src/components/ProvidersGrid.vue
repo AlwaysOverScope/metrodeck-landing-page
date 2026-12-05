@@ -15,7 +15,7 @@ onMounted(() => {
 
 const PLATFORMS = [
   { id: "win", name: "Windows", available: true },
-  { id: "mac", name: "macOS", available: false },
+  { id: "mac", name: "macOS", available: true },
   { id: "linux", name: "Linux", available: false },
   { id: "android", name: "Android", available: false },
   { id: "web", name: "Web / LAN", available: false },
@@ -108,8 +108,8 @@ const HOSTS = [
             :title="
               plat.available
                 ? downloads[plat.id]?.assetName
-                  ? `Download ${downloads[plat.id].assetName}`
-                  : `Download MetroDeck for ${plat.name}`
+                  ? `Download ${downloads[plat.id].assetName} (DEV build)`
+                  : `Download MetroDeck for ${plat.name} (DEV build)`
                 : undefined
             "
           >
@@ -157,7 +157,7 @@ const HOSTS = [
             <div class="platform-card-bottom">
               <strong>{{ plat.name }}</strong>
               <span v-if="plat.available" class="platform-status-swap mono">
-                <span class="platform-status platform-status--rest is-live">Available</span>
+                <span class="platform-status platform-status--rest is-live">DEV build</span>
                 <span class="platform-status platform-status--hover" aria-hidden="true">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3v12" />
