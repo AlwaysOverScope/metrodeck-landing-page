@@ -21,7 +21,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
             id="hero-download-btn"
             :href="href"
             :download="isDirectDownload ? assetName : undefined"
-            :title="assetName ? `Download ${assetName}${releaseTag ? ` (${releaseTag})` : ''}` : 'Download MetroDeck'"
+            :title="assetName ? `Download ${assetName} (DEV build${releaseTag ? `, ${releaseTag}` : ''})` : 'Download MetroDeck (DEV build)'"
             class="btn btn-primary btn-lg"
           >
             <svg v-if="os === 'mac'" width="15" height="15" viewBox="0 0 814 1000" fill="currentColor" aria-hidden="true">
@@ -36,7 +36,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
             <span id="hero-download-label">{{ label }}</span>
-            <span v-if="releaseTag" class="btn-tag mono">{{ releaseTag }}</span>
+            <span class="btn-tag btn-tag--dev mono">DEV{{ releaseTag ? ` ${releaseTag}` : '' }}</span>
           </a>
 
           <a
@@ -51,6 +51,11 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
             </svg>
           </a>
         </div>
+
+        <p v-if="os === 'mac'" class="hero-dev-note" data-rise style="--d: 160ms">
+          DEV build for macOS: on first launch, open System Settings &rarr; Privacy &amp; Security and click
+          <strong>Open Anyway</strong>.
+        </p>
       </div>
 
       <div id="mission-control" class="hero-shot-wrap" data-rise style="--d: 200ms">

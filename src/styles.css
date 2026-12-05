@@ -298,6 +298,27 @@ code {
   opacity: 0.92;
 }
 
+.btn-tag--dev,
+.nav-download-tag--dev {
+  letter-spacing: 0.04em;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  opacity: 1;
+}
+
+.hero-dev-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ae-text-secondary, #9aa3b2);
+}
+
+.hero-dev-note strong {
+  color: var(--ae-text-primary);
+  font-weight: 600;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
