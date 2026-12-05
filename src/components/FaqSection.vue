@@ -32,7 +32,7 @@ import { FAQ_ITEMS } from "../data/faq.js";
           <p>
             &ldquo;I kept running into the same frustrations with existing dev tools. I could never find the
             right flow without piling on more apps and management overhead just to keep everything working properly.
-            MetroDeck is the culmination of years of agentic programming (back when agents were bad). It started with my
+            MetroDeck is the culmination of years of agentic programming experience (back when agents were bad). It started with my
             original
             <a
               href="https://github.com/Sorrer/ClawTree"
