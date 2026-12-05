@@ -2,8 +2,40 @@ import { ref, onMounted } from "vue";
 
 const REPO = "AlwaysOverScope/metrodeck";
 const RELEASES_FALLBACK_PAGE = `https://github.com/${REPO}/releases/latest`;
+const RELEASES_DOWNLOAD_PREFIX = `/${REPO}/releases/download/`;
+const RELEASES_PAGE_PREFIX = `/${REPO}/releases/`;
 const RELEASES_LIST_API = `https://api.github.com/repos/${REPO}/releases?per_page=25`;
 const RELEASES_LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+
+export function isValidDownloadUrl(url) {
+  if (typeof url !== "string" || !url.trim()) return false;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || u.hostname !== "github.com") return false;
+    if (u.username || u.password || u.port) return false;
+    if (!u.pathname.startsWith(RELEASES_DOWNLOAD_PREFIX)) return false;
+    if (u.pathname.length <= RELEASES_DOWNLOAD_PREFIX.length) return false;
+    if (u.pathname.includes("..")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isValidReleasePageUrl(url) {
+  if (typeof url !== "string" || !url.trim()) return false;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || u.hostname !== "github.com") return false;
+    if (u.username || u.password || u.port) return false;
+    if (!u.pathname.startsWith(RELEASES_PAGE_PREFIX)) return false;
+    if (u.pathname.length <= RELEASES_PAGE_PREFIX.length) return false;
+    if (u.pathname.includes("..")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 let cachedReleasesPromise = null;
 
@@ -104,7 +136,7 @@ export function pickInstallerAsset(assets, { os, arch }) {
     (a) =>
       a &&
       typeof a.name === "string" &&
-      a.browser_download_url &&
+      isValidDownloadUrl(a.browser_download_url) &&
       !a.name.endsWith(".sha256") &&
       a.name !== "SHA256SUMS.txt"
   );
@@ -197,14 +229,15 @@ export function useReleaseDownload() {
     const latestCoreRelease = pickLatestByPredicate(releases, (r) => /^v\d/i.test(r.tag_name || ""));
 
     const primaryRelease = latestAppRelease || latestCoreRelease || releases[0];
-    if (primaryRelease?.html_url) {
-      releasesPage.value = primaryRelease.html_url;
-    }
+    const safeReleasePage = isValidReleasePageUrl(primaryRelease?.html_url)
+      ? primaryRelease.html_url
+      : RELEASES_FALLBACK_PAGE;
+    releasesPage.value = safeReleasePage;
 
     const candidates = [latestAppRelease, latestCoreRelease].filter(Boolean);
     for (const rel of candidates) {
       const asset = pickInstallerAsset(rel.assets || [], detected);
-      if (asset) {
+      if (asset && isValidDownloadUrl(asset.browser_download_url)) {
         href.value = asset.browser_download_url;
         assetName.value = asset.name;
         rawTag.value = rel.tag_name || "";
@@ -217,9 +250,7 @@ export function useReleaseDownload() {
     if (primaryRelease) {
       rawTag.value = primaryRelease.tag_name || "";
       releaseTag.value = normalizeDisplayTag(primaryRelease.tag_name || "");
-      if (primaryRelease.html_url) {
-        href.value = primaryRelease.html_url;
-      }
+      href.value = safeReleasePage;
     }
   });
 
@@ -263,7 +294,9 @@ export function usePlatformDownloads() {
     const latestCoreRelease = pickLatestByPredicate(releases, (r) => /^v\d/i.test(r.tag_name || ""));
     const primaryRelease = latestAppRelease || latestCoreRelease || releases[0];
     const candidates = [latestAppRelease, latestCoreRelease].filter(Boolean);
-    const fallbackUrl = primaryRelease?.html_url || RELEASES_FALLBACK_PAGE;
+    const fallbackUrl = isValidReleasePageUrl(primaryRelease?.html_url)
+      ? primaryRelease.html_url
+      : RELEASES_FALLBACK_PAGE;
     const fallbackTag = primaryRelease ? normalizeDisplayTag(primaryRelease.tag_name || "") : "";
 
     const next = {};
@@ -280,7 +313,7 @@ export function usePlatformDownloads() {
           os: platId,
           arch: platId === "mac" || platId === "android" ? "aarch64" : "x86_64",
         });
-        if (asset?.browser_download_url) {
+        if (asset && isValidDownloadUrl(asset.browser_download_url)) {
           resolved = {
             href: asset.browser_download_url,
             assetName: asset.name,
