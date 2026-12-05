@@ -195,8 +195,8 @@ async function run() {
     if (fs.existsSync(filePath)) {
       const content = fs
         .readFileSync(filePath, "utf-8")
-        .replaceAll("__SITE_URL__", siteUrl)
-        .replaceAll("__BUILD_DATE__", buildDate);
+        .replaceAll("__SITE_URL__", () => siteUrl)
+        .replaceAll("__BUILD_DATE__", () => buildDate);
       fs.writeFileSync(filePath, content, "utf-8");
     }
   }
