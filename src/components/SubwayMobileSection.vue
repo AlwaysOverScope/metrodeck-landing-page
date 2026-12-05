@@ -212,7 +212,7 @@ const phoneStatus = computed(() => {
           <blockquote class="founder-note">
             <p>
               &ldquo;Commuting around NYC taught me that choppy subway signal breaks almost every dev tool.
-              MetroDeck handles the tunnels cleanly &mdash; and lets you keep shipping half-asleep from bed
+              MetroDeck handles the tunnels cleanly, and lets you keep shipping half-asleep from bed
               (you might have an addiction).&rdquo;
             </p>
           </blockquote>
@@ -222,7 +222,7 @@ const phoneStatus = computed(() => {
               <strong>Built for choppy subway signal</strong>
             </div>
             <div class="subway-step">
-              <strong>Keeps app state intact &mdash; no duplicate sends on retry</strong>
+              <strong>Keeps app state intact with no duplicate sends on retry</strong>
             </div>
             <div class="subway-step">
               <strong>Catches up cleanly the instant signal returns</strong>

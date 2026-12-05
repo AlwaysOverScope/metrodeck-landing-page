@@ -13,7 +13,7 @@ const UPCOMING_FEATURES = [
     id: "workflows",
     kicker: "WORKFLOWS",
     title: "Automatic agentic workflows",
-    desc: "Trigger agents automatically when an event happens — a PR opens, a test fails, or an alert fires — or kick off reusable code-review and release workflows on demand.",
+    desc: "Trigger agents automatically when an event happens (a PR opens, a test fails, or an alert fires), or kick off reusable code-review and release workflows on demand.",
     accent: "#8B7DFF",
     icon: "workflow",
   },
@@ -21,7 +21,7 @@ const UPCOMING_FEATURES = [
     id: "extensions",
     kicker: "EXTENSIONS",
     title: "Shareable custom extensions",
-    desc: "Drop in community-built host tools, APIs, and approval gates — or package your own scripts cleanly to reuse across projects and machines.",
+    desc: "Drop in community-built host tools, APIs, and approval gates, or package your own scripts cleanly to reuse across projects and machines.",
     accent: "#F5BF42",
     icon: "plug",
   },
@@ -33,7 +33,7 @@ const UPCOMING_FEATURES = [
     <div class="container">
       <div class="section-head">
         <h2 id="coming-soon-heading">What&rsquo;s coming next.</h2>
-        <p>Support for any agentic CLI, local models on your GPUs, and sharper workflows &mdash; built in the open.</p>
+        <p>Support for any agentic CLI, local models on your GPUs, and sharper workflows, built in the open.</p>
       </div>
 
       <!-- Featured Card: Any Agent CLI & Local Models -->
@@ -58,11 +58,11 @@ const UPCOMING_FEATURES = [
               <span class="cs-kicker mono">ANY AGENT CLI · LOCAL OR CLOUD</span>
             </div>
 
-            <h3>Future-proof by design &mdash; run any agentic CLI, including local models.</h3>
+            <h3>Future-proof by design: run any agentic CLI, including local models.</h3>
             <p>
               Because MetroDeck runs real CLI sessions instead of locking you into one vendor wrapper, it can drive
               virtually any agentic CLI. We&rsquo;re expanding first-class support for open coding CLIs and local-model
-              setups on your own GPUs &mdash; all with the same isolated sandboxes, live <code class="tmux-code mono">tmux</code>
+              setups on your own GPUs, all with the same isolated sandboxes, live <code class="tmux-code mono">tmux</code>
               takeover, and host approvals.
             </p>
           </div>
@@ -131,7 +131,7 @@ const UPCOMING_FEATURES = [
             <p>
               We&rsquo;re building a full-scale, enterprise-ready setup so you don&rsquo;t have to pick, wire up, and
               maintain every component yourself. Prefer to bring your own VMs, vaults, and self-hosted stack? You will
-              always have that choice &mdash; <strong>we will never degrade open source for enterprise.</strong>
+              always have that choice. <strong>We will never degrade open source for enterprise.</strong>
             </p>
           </div>
           <span class="pill pill--ok mono">Open-source pledge</span>

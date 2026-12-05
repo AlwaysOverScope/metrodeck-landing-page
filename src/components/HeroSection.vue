@@ -13,7 +13,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
         </h1>
 
         <p class="hero-sub" data-rise style="--d: 70ms">
-          Sandboxed coding agents, multi-project workspaces, and mobile control &mdash; self-hosted on your own machines.
+          Sandboxed coding agents, multi-project workspaces, and mobile control, self-hosted on your own machines.
         </p>
 
         <div class="hero-cta-row" data-rise style="--d: 130ms">
@@ -64,7 +64,7 @@ const { os, label, href, assetName, releaseTag, isDirectDownload, releasesPage }
           DEV build for Android: sideload the APK by allowing installs from unknown sources.
         </p>
         <p v-else-if="os === 'ios'" class="hero-dev-note" data-rise style="--d: 160ms">
-          iPhone app coming soon &mdash; desktop and Android DEV builds are available on Releases.
+          iPhone app coming soon. Desktop and Android DEV builds are available on Releases.
         </p>
       </div>
 
