@@ -32,15 +32,17 @@ import { FAQ_ITEMS } from "../data/faq.js";
           <p>
             &ldquo;I kept running into the same frustrations with existing dev tools &mdash; I could never find the
             right flow without piling on more apps and management overhead just to keep everything working properly.
-            MetroDeck is the culmination of years of agentic programming (back when agents were bad). My workflow
-            outgrew my original
+            MetroDeck is the culmination of years of agentic programming (back when agents were bad). It started with my
+            original
             <a
               href="https://github.com/Sorrer/ClawTree"
               target="_blank"
               rel="noopener noreferrer"
               class="dev-story-link"
             >ClawTree</a>
-            tool, and I needed an ADE powerful enough to cover my day-to-day, yet as flexible and expandable as VS Code.&rdquo;
+            tool, which I built after spending way too much time suffering through juggling Claude Code tabs around
+            &mdash; and as my workflow outgrew it, I needed an ADE powerful enough to cover my day-to-day, yet as
+            flexible and expandable as VS Code.&rdquo;
           </p>
         </blockquote>
       </aside>
