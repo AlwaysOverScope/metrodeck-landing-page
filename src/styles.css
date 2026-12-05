@@ -7062,6 +7062,79 @@ code {
   max-width: 860px;
 }
 
+.dev-story-card {
+  margin-top: 28px;
+  max-width: 860px;
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(139, 125, 255, 0.28);
+  border-left: 3px solid var(--ae-accent-primary);
+  background:
+    radial-gradient(60% 110% at 0% 0%, rgba(139, 125, 255, 0.09), transparent 72%),
+    color-mix(in srgb, var(--ae-bg-surface) 90%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--ae-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-story-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dev-story-kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--ae-accent-primary);
+}
+
+.dev-story-head h3 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ae-text-primary);
+}
+
+.dev-story-quote {
+  margin: 0;
+}
+
+.dev-story-quote p {
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--ae-text-secondary);
+}
+
+.dev-story-link {
+  color: var(--ae-text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(139, 125, 255, 0.65);
+  text-underline-offset: 3px;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+
+.dev-story-link:hover {
+  color: #c4bcff;
+  text-decoration-color: #c4bcff;
+}
+
+@media (max-width: 780px) {
+  .dev-story-card {
+    margin-top: 20px;
+    padding: 18px 18px;
+  }
+  .dev-story-head h3 {
+    font-size: 17px;
+  }
+  .dev-story-quote p {
+    font-size: 14px;
+  }
+}
+
 .faq-item {
   border: 1px solid var(--ae-border-subtle);
   border-radius: 10px;
