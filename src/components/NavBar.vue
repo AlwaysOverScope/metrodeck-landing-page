@@ -84,7 +84,7 @@ onUnmounted(() => {
           ref="navDownloadRef"
           :href="href"
           :download="isDirectDownload ? assetName : undefined"
-          :title="assetName ? `Download ${assetName} (DEV build${releaseTag ? `, ${releaseTag}` : ''})` : 'Download MetroDeck (DEV build)'"
+          :title="assetName ? `Download ${assetName} (Alpha build${releaseTag ? `, ${releaseTag}` : ''})` : 'Download MetroDeck (Alpha build)'"
           class="nav-download-btn"
         >
           <svg v-if="os === 'mac'" width="12" height="12" viewBox="0 0 814 1000" fill="currentColor" aria-hidden="true">
@@ -99,7 +99,7 @@ onUnmounted(() => {
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
           <span>Download</span>
-          <span class="nav-download-tag nav-download-tag--dev mono">DEV{{ releaseTag ? ` ${releaseTag}` : '' }}</span>
+          <span class="nav-download-tag nav-download-tag--dev mono">ALPHA{{ releaseTag ? ` ${releaseTag}` : '' }}</span>
         </a>
 
         <a

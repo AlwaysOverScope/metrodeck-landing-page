@@ -108,8 +108,8 @@ const HOSTS = [
             :title="
               plat.available
                 ? downloads[plat.id]?.assetName
-                  ? `Download ${downloads[plat.id].assetName} (DEV build)`
-                  : `Download MetroDeck for ${plat.name} (DEV build)`
+                  ? `Download ${downloads[plat.id].assetName} (Alpha build)`
+                  : `Download MetroDeck for ${plat.name} (Alpha build)`
                 : undefined
             "
           >
@@ -158,7 +158,7 @@ const HOSTS = [
             <div class="platform-card-bottom">
               <strong>{{ plat.name }}</strong>
               <span v-if="plat.available" class="platform-status-swap mono">
-                <span class="platform-status platform-status--rest is-live">DEV build</span>
+                <span class="platform-status platform-status--rest is-live">Alpha build</span>
                 <span class="platform-status platform-status--hover" aria-hidden="true">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3v12" />

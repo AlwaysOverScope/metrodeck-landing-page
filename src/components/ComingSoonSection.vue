@@ -1,7 +1,7 @@
 <script setup>
 const SHIPPED_ITEMS = [
   "Sandboxed Claude Code, Codex CLI & Antigravity running on live tmux",
-  "Windows, macOS, Linux & Android DEV builds with E2EE sync",
+  "Windows, macOS, Linux & Android Alpha builds with E2EE sync",
 ];
 
 const LOCAL_HARNESSES = [
