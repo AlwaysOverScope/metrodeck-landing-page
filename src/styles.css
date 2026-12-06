@@ -2832,9 +2832,8 @@ code {
   padding: 20px 24px;
   box-shadow: var(--ae-shadow-card);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  align-items: flex-start;
+  gap: 16px;
   transition: border-color 0.16s ease, transform 0.16s ease;
 }
 
@@ -2872,18 +2871,12 @@ code {
   border-left-color: #f5bf42;
 }
 
-.iso-row-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
-
 .iso-row-copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  flex: 1;
 }
 
 .iso-row-titleline {
@@ -2905,7 +2898,6 @@ code {
   font-size: 14px;
   line-height: 1.5;
   color: var(--ae-text-secondary);
-  max-width: 62ch;
 }
 
 .iso-tier-label {
@@ -2969,24 +2961,6 @@ code {
   background: rgba(245, 191, 66, 0.13);
   border-color: rgba(245, 191, 66, 0.34);
   color: var(--ae-warn-fg);
-}
-
-.iso-row-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 7px;
-  flex-shrink: 0;
-}
-
-.iso-row-chips span {
-  font-size: 11px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: var(--ae-bg-sunken);
-  border: 1px solid var(--ae-border-subtle);
-  color: var(--ae-text-secondary);
-  white-space: nowrap;
 }
 
 .md-pane-actions {
@@ -8122,14 +8096,8 @@ code {
 
 @media (max-width: 960px) {
   .iso-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
     padding: 18px;
-  }
-  .iso-row-chips {
-    justify-content: flex-start;
-    padding-left: 50px;
+    gap: 14px;
   }
 }
 
@@ -8659,9 +8627,6 @@ code {
   }
   .ss-copy {
     font-size: 14px;
-  }
-  .iso-row-chips {
-    padding-left: 0;
   }
   .md-pane-toolbar {
     flex-wrap: wrap;
