@@ -24,8 +24,8 @@ const SECURITY_LAYERS = [
     badge: "OPT-IN · SPICY",
     tone: "warn",
     title: "Unrestricted YOLO",
-    desc: "Skip the sandbox and prompts on trusted repos or dedicated VMs, still live in tmux with instant kill.",
-    chips: ["Direct host / VM", "Zero prompts", "Live tmux"],
+    desc: "Skip the sandbox and prompts on trusted repos or dedicated VMs for maximum speed with zero friction.",
+    chips: ["Direct host / VM", "Zero prompts", "Full speed"],
   },
 ];
 </script>
