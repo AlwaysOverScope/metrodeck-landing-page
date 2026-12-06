@@ -2813,11 +2813,72 @@ code {
    Section 2: Trust Boundary Architecture (Untrusted Sandbox vs Trusted Host)
    ========================================================================== */
 /* ==========================================================================
-   Section 2: Reworked Agent Isolation & Policy Gate Boundary
+   Section 2: Selectable Security Layers (Isolated -> Guarded -> Spicy)
    ========================================================================== */
-.isolation-grid {
+.iso-spectrum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ae-bg-surface) 84%, transparent);
+  border: 1px solid var(--ae-border-subtle);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ae-text-muted);
+}
+
+.iso-spectrum-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.iso-spectrum-stop i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.iso-spectrum-stop--ok {
+  color: #6ee7b7;
+}
+
+.iso-spectrum-stop--ok i {
+  background: #34d399;
+}
+
+.iso-spectrum-stop--accent {
+  color: #c4bcff;
+}
+
+.iso-spectrum-stop--accent i {
+  background: #8b7dff;
+}
+
+.iso-spectrum-stop--warn {
+  color: #fde68a;
+}
+
+.iso-spectrum-stop--warn i {
+  background: #f5bf42;
+}
+
+.iso-spectrum-rail {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+}
+
+.iso-layers-grid {
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 3fr) minmax(0, 11fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   align-items: stretch;
 }
 
@@ -2825,19 +2886,89 @@ code {
   background: color-mix(in srgb, var(--ae-bg-surface) 92%, transparent);
   border: 1px solid var(--ae-border-subtle);
   border-radius: var(--radius-lg);
-  padding: 26px 28px;
+  padding: 24px 24px 22px;
   box-shadow: var(--ae-shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.iso-card:hover {
+  transform: translateY(-2px);
 }
 
 .iso-card--sandbox {
-  border-top: 2px solid rgba(139, 125, 255, 0.56);
+  border-top: 2px solid rgba(52, 211, 153, 0.62);
 }
 
-.iso-card--host {
-  border-top: 2px solid rgba(52, 211, 153, 0.52);
+.iso-card--sandbox:hover {
+  border-color: rgba(52, 211, 153, 0.36);
+  border-top-color: rgba(52, 211, 153, 0.85);
+}
+
+.iso-card--guarded {
+  border-top: 2px solid rgba(139, 125, 255, 0.66);
+}
+
+.iso-card--guarded:hover {
+  border-color: rgba(139, 125, 255, 0.38);
+  border-top-color: rgba(139, 125, 255, 0.9);
+}
+
+.iso-card--spicy {
+  border-top: 2px solid rgba(245, 191, 66, 0.62);
+  border-style: dashed;
+  border-top-style: solid;
+  border-color: rgba(245, 191, 66, 0.28);
+  border-top-color: rgba(245, 191, 66, 0.68);
+}
+
+.iso-card--spicy:hover {
+  border-color: rgba(245, 191, 66, 0.44);
+  border-top-color: rgba(245, 191, 66, 0.9);
+}
+
+.iso-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.iso-tier-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ae-text-muted);
+}
+
+.iso-layer-pill {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.iso-layer-pill--ok {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+}
+
+.iso-layer-pill--accent {
+  color: #c4bcff;
+  background: rgba(139, 125, 255, 0.14);
+  border: 1px solid rgba(139, 125, 255, 0.38);
+}
+
+.iso-layer-pill--warn {
+  color: #fde68a;
+  background: rgba(245, 191, 66, 0.12);
+  border: 1px solid rgba(245, 191, 66, 0.34);
 }
 
 .iso-icon {
@@ -2851,116 +2982,85 @@ code {
 }
 
 .iso-icon--sandbox {
-  background: rgba(139, 125, 255, 0.14);
-  border-color: rgba(139, 125, 255, 0.36);
-  color: #8b7dff;
-}
-
-.iso-icon--host {
   background: rgba(52, 211, 153, 0.13);
   border-color: rgba(52, 211, 153, 0.34);
   color: #34d399;
 }
 
+.iso-icon--guarded {
+  background: rgba(139, 125, 255, 0.14);
+  border-color: rgba(139, 125, 255, 0.36);
+  color: #8b7dff;
+}
+
+.iso-icon--spicy {
+  background: rgba(245, 191, 66, 0.13);
+  border-color: rgba(245, 191, 66, 0.34);
+  color: var(--ae-warn-fg);
+}
+
+.iso-card .ss-headline {
+  font-size: 20px;
+  line-height: 1.22;
+}
+
+.iso-card .ss-copy {
+  font-size: 13.8px;
+  line-height: 1.58;
+}
+
+.iso-spec-list {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.iso-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--ae-bg-sunken);
+  border: 1px solid var(--ae-border-subtle);
+  font-size: 12px;
+}
+
+.iso-spec-row dt {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ae-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.iso-spec-row dd {
+  margin: 0;
+  color: var(--ae-text-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
 .iso-tags {
-  margin-top: 6px;
-  padding-top: 14px;
+  margin-top: 4px;
+  padding-top: 12px;
   border-top: 1px solid var(--ae-border-subtle);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .iso-tags span {
   font-size: 11px;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 6px;
   background: var(--ae-bg-canvas);
   border: 1px solid var(--ae-border-subtle);
   color: var(--ae-text-secondary);
-}
-
-.iso-gate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 10px;
-}
-
-.iso-gate-line {
-  flex: 1;
-  width: 1.5px;
-  border-left: 1.5px dashed var(--ae-border-default);
-}
-
-.iso-gate-badge {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--ae-bg-elevated);
-  border: 1px solid rgba(139, 125, 255, 0.36);
-  color: var(--ae-accent-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: center;
-  box-shadow: var(--ae-shadow-card);
-}
-
-.iso-spicy-bar {
-  margin-top: 24px;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--ae-bg-surface) 88%, transparent);
-  border: 1px dashed rgba(245, 191, 66, 0.36);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.iso-spicy-left {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-}
-
-.iso-spicy-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: rgba(245, 191, 66, 0.13);
-  border: 1px solid rgba(245, 191, 66, 0.34);
-  color: var(--ae-warn-fg);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.iso-spicy-left strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--ae-text-primary);
-}
-
-.iso-spicy-aside {
-  font-weight: 400;
-  font-style: italic;
-  color: var(--ae-warn-fg);
-}
-
-.iso-spicy-left p {
-  font-size: 13px;
-  color: var(--ae-text-secondary);
-  margin-top: 2px;
 }
 
 .md-pane-actions {
@@ -8094,25 +8194,17 @@ code {
   }
 }
 
-@media (max-width: 900px) {
-  .isolation-grid {
+@media (max-width: 1020px) {
+  .iso-layers-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
   }
-  .iso-gate {
-    flex-direction: row;
-    padding: 4px 0;
+  .iso-spectrum {
+    display: none;
   }
-  .iso-gate-line {
-    width: auto;
-    height: 1.5px;
-    border-left: 0;
-    border-top: 1.5px dashed var(--ae-border-default);
-  }
-  .iso-gate-badge {
-    flex-direction: row;
-    padding: 6px 12px;
-  }
+}
+
+@media (max-width: 900px) {
   .security-sync-grid,
   .wt-grid,
   .tmux-grid,
@@ -8639,9 +8731,12 @@ code {
   .ss-copy {
     font-size: 14px;
   }
-  .iso-spicy-bar {
-    padding: 14px 16px;
-    gap: 12px;
+  .iso-spec-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .iso-spec-row dd {
+    text-align: left;
   }
   .md-pane-toolbar {
     flex-wrap: wrap;
